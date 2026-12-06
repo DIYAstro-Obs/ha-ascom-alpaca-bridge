@@ -1,0 +1,21 @@
+name: Validate for the Marketplace
+
+# Keeps the repo ready for the Home Assistant Marketplace (HACS catalog checks). The integration is not
+# distributed there yet; no check is ignored, so a failure here is something to fix.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration

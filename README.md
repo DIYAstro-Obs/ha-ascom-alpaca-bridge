@@ -40,18 +40,15 @@ This project is not affiliated with or endorsed by the ASCOM Initiative.
 
 ## Installation
 
-### Via HACS (Recommended)
-1. Ensure [HACS](https://hacs.xyz/) is installed.
-2. Go to **HACS** -> **Integrations**.
-3. Click the three dots in the top right corner and select **Custom repositories**.
-4. Paste the URL of this GitHub repository.
-5. Select **Integration** as the category and click **Add**.
-6. Find "ASCOM Alpaca Bridge" in the list and click **Download**.
-7. Restart Home Assistant.
+<!-- ha-marketplace:exclude-start -->
+The integration is installed manually. It is not offered in the Home Assistant Marketplace (the successor of HACS) for now.
 
-### Manual Installation
-1. Copy the `custom_components/ascom_alpaca_bridge` folder to your Home Assistant `custom_components` directory.
-2. Restart Home Assistant.
+1. Download this repository (**Code** -> **Download ZIP**) and unpack it.
+2. Copy the `custom_components/ascom_alpaca_bridge` folder into the `custom_components` folder of your Home Assistant configuration (next to `configuration.yaml`; create `custom_components` if it does not exist).
+3. Restart Home Assistant.
+
+To update, replace the folder with the new version and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
@@ -63,6 +60,7 @@ The address and the device list can be changed later with **Reconfigure** on the
 
 The user interface is English only; the project does not provide translations.
 
+<!-- ha-marketplace:exclude-start -->
 ## Development Deployment
 
 For developers looking to quickly deploy changes to their Home Assistant instance, a `deploy.ps1` script is included. It copies the integration to `/config/custom_components/` via SCP and restarts Home Assistant Core.
@@ -108,6 +106,7 @@ python .\tests\stresstest.py --mode monitor
 # Actively test round-trip latency by vigorously toggling all Switches, Sliders (Numbers), and Dropdowns (Selects)
 python .\tests\stresstest.py --mode stress
 ```
+<!-- ha-marketplace:exclude-end -->
 
 ---
 *Note: This integration is intended for status monitoring and simple remote checks. For active imaging, EAA, or complex sequencing, professional software like N.I.N.A., SGP, or KStars is required.*
