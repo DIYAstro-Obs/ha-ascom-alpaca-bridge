@@ -6,7 +6,8 @@ import types
 import pytest
 
 from ha_stubs import HomeAssistantError, ServiceValidationError
-from helpers import FakeAlpaca, device, make_coordinator, run
+from ha_stubs import ConfigEntryState
+from helpers import FakeAlpaca, device, load, make_coordinator, run
 
 bridge = importlib.import_module("ascom_alpaca_bridge")
 const = importlib.import_module("ascom_alpaca_bridge.const")
@@ -28,7 +29,7 @@ def _setup(devices, data):
     coordinator = make_coordinator(alpaca, devices)
     coordinator.data = data
     hass = coordinator.hass
-    hass.data[DOMAIN] = {"entry": coordinator}
+    load(coordinator)
     bridge._register_services(hass)
     return alpaca, hass, coordinator
 
@@ -139,15 +140,27 @@ def test_the_subframe_is_sent_as_four_properties():
     ]
 
 
-def test_unloading_the_last_entry_removes_every_service():
-    _, hass, coordinator = _setup([device("Camera")], {"camera_0": {}})
+def test_the_actions_are_registered_once_with_the_integration_and_stay_after_an_unload():
+    """Quality scale "action-setup": registered in async_setup, so that automations using them validate even
+    while no entry is loaded; then they say why they cannot run."""
+    alpaca = FakeAlpaca()
+    coordinator = make_coordinator(alpaca, [device("Camera")])
+    coordinator.data = {"camera_0": {}}
+    hass = coordinator.hass
+    assert run(bridge.async_setup(hass, {})) is True
+    assert len(hass.services.registered) == len(bridge.SERVICE_NAMES) == 12
+    assert bridge.CONFIG_SCHEMA == ("config_entry_only", DOMAIN)
 
-    async def unload_platforms(entry, platforms):
+    entry = load(coordinator)
+    _call(hass, "camera_start_exposure", duration=1)
+    assert alpaca.last_put("startexposure")
+
+    async def unload_platforms(entry_, platforms):
         return True
 
-    hass.config_entries = types.SimpleNamespace(async_unload_platforms=unload_platforms)
-    assert len(hass.services.registered) == len(bridge.SERVICE_NAMES) == 12
-
-    run(bridge.async_unload_entry(hass, types.SimpleNamespace(entry_id="entry")))
-
-    assert hass.services.registered == {}
+    hass.config_entries.async_unload_platforms = unload_platforms
+    assert run(bridge.async_unload_entry(hass, entry)) is True
+    entry.state = ConfigEntryState.NOT_LOADED
+    assert len(hass.services.registered) == 12, "the actions stay"
+    with pytest.raises(ServiceValidationError, match="No camera is configured"):
+        _call(hass, "camera_start_exposure", duration=1)

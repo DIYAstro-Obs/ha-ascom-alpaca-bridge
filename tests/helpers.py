@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import struct
 import time
+import types
 from urllib.parse import parse_qs, urlparse
 
 import ha_stubs
@@ -153,6 +154,22 @@ def device(devtype: str, number: int = 0, name: str | None = None) -> dict:
         "UniqueID": f"uid-{devtype.lower()}-{number}",
         "ServerName": "Test Server",
     }
+
+
+def loaded_entry(coordinator, entry_id="entry", **attrs):
+    """A config entry after async_setup_entry: loaded, its coordinator in runtime_data."""
+    from ha_stubs import ConfigEntryState
+
+    return types.SimpleNamespace(
+        entry_id=entry_id, domain="ascom_alpaca_bridge", state=ConfigEntryState.LOADED, runtime_data=coordinator, **attrs
+    )
+
+
+def load(coordinator, entry_id="entry", **attrs):
+    """Add a loaded entry with the coordinator to its Home Assistant; return the entry."""
+    entry = loaded_entry(coordinator, entry_id, **attrs)
+    coordinator.hass.config_entries.entries.append(entry)
+    return entry
 
 
 def make_coordinator(alpaca: FakeAlpaca, devices: list, **kwargs):

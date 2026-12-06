@@ -5,7 +5,7 @@ import types
 import pytest
 
 from ha_stubs import CoverEntityFeature
-from helpers import FakeAlpaca, device, make_coordinator, run
+from helpers import FakeAlpaca, device, loaded_entry, make_coordinator, run
 
 sensor_mod = importlib.import_module("ascom_alpaca_bridge.sensor")
 number_mod = importlib.import_module("ascom_alpaca_bridge.number")
@@ -17,8 +17,7 @@ cover_mod = importlib.import_module("ascom_alpaca_bridge.cover")
 
 def _entities(module, coordinator):
     added = []
-    coordinator.hass.data["ascom_alpaca_bridge"] = {"e": coordinator}
-    run(module.async_setup_entry(coordinator.hass, types.SimpleNamespace(entry_id="e"), lambda items: added.extend(items)))
+    run(module.async_setup_entry(coordinator.hass, loaded_entry(coordinator, "e"), lambda items: added.extend(items)))
     return added
 
 

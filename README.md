@@ -56,7 +56,11 @@ To update, replace the folder with the new version and restart Home Assistant.
 2. **Add Integration** -> **ASCOM Alpaca Bridge**.
 3. Enter the IP and Port (default: 11111) of the Alpaca server.
 
-The address and the device list can be changed later with **Reconfigure** on the integration entry. The polling interval (at least 5 seconds) and the maximum sensor age are options of the entry.
+The address and the device list can be changed later with **Reconfigure** on the integration entry. A device taken out of the list is removed from Home Assistant with its entities. The polling interval (at least 5 seconds) and the maximum sensor age are options of the entry.
+
+**Diagnostics** (the entry's menu, **Download diagnostics**) contain the settings, the devices and the values of the last poll. The address of the Alpaca server is replaced by `**REDACTED**`.
+
+Since December 2026 the sky brightness of ObservingConditions reports in `lx` (before: `lux`) with the device class "illuminance", and the rain rate has the device class "precipitation intensity". If Home Assistant already has long-term statistics of the sky brightness, it reports the changed unit once under **Settings** -> **Repairs**.
 
 The user interface is English only; the project does not provide translations.
 

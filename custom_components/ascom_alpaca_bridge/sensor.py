@@ -2,13 +2,16 @@
 import logging
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
+    LIGHT_LUX,
     PERCENTAGE,
+    UnitOfLength,
     UnitOfPressure,
-    UnitOfTemperature,
     UnitOfSpeed,
+    UnitOfTemperature,
+    UnitOfTime,
+    UnitOfVolumetricFlux,
 )
 
-from .const import DOMAIN
 from .base import AlpacaEntity
 
 LOGGER = logging.getLogger(__package__)
@@ -53,9 +56,13 @@ CAMERA_STATE_MAP = {
     5: "Error",
 }
 
+# The coordinator does the requests; commands of different entities may run at the same time (as before)
+PARALLEL_UPDATES = 0
+
+
 async def async_setup_entry(hass, entry, async_add_entities):
     """Set up the sensor platform."""
-    coordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
     
     entities = []
     for device in coordinator.devices:
@@ -69,9 +76,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
                 "windspeed": {"name": "Wind Speed", "device_class": SensorDeviceClass.WIND_SPEED, "unit": UnitOfSpeed.METERS_PER_SECOND, "icon": "mdi:weather-windy", "precision": 1},
                 "windgust": {"name": "Wind Gust", "device_class": SensorDeviceClass.WIND_SPEED, "unit": UnitOfSpeed.METERS_PER_SECOND, "icon": "mdi:weather-windy-variant", "precision": 1},
                 "winddirection": {"name": "Wind Direction", "device_class": None, "unit": "°", "icon": "mdi:compass", "precision": 0},
-                "rainrate": {"name": "Rain Rate", "device_class": None, "unit": "mm/h", "icon": "mdi:weather-rainy", "precision": 2},
+                "rainrate": {"name": "Rain Rate", "device_class": SensorDeviceClass.PRECIPITATION_INTENSITY, "unit": UnitOfVolumetricFlux.MILLIMETERS_PER_HOUR, "icon": "mdi:weather-rainy", "precision": 2},
                 "starfwhm": {"name": "Star FWHM", "device_class": None, "unit": "arcsec", "icon": "mdi:star", "precision": 2},
-                "skybrightness": {"name": "Sky Brightness", "device_class": None, "unit": "lux", "icon": "mdi:brightness-5", "precision": 2},
+                "skybrightness": {"name": "Sky Brightness", "device_class": SensorDeviceClass.ILLUMINANCE, "unit": LIGHT_LUX, "icon": "mdi:brightness-5", "precision": 2},
                 "skyquality": {"name": "Sky Quality", "device_class": None, "unit": "mag/arcsec²", "icon": "mdi:star-shooting", "precision": 2},
                 "skytemperature": {"name": "Sky Temperature", "device_class": SensorDeviceClass.TEMPERATURE, "unit": UnitOfTemperature.CELSIUS, "icon": "mdi:thermometer-lines", "precision": 1},
             }
@@ -176,8 +183,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
                 "focallength": {"name": "Focal Length", "device_class": None, "unit": "m", "icon": "mdi:arrow-expand-horizontal", "precision": 3},
                 "sitelatitude": {"name": "Site Latitude", "device_class": None, "unit": "°", "icon": "mdi:latitude", "precision": 4},
                 "sitelongitude": {"name": "Site Longitude", "device_class": None, "unit": "°", "icon": "mdi:longitude", "precision": 4},
-                "siteelevation": {"name": "Site Elevation", "device_class": None, "unit": "m", "icon": "mdi:elevation-rise", "precision": 1},
-                "slewsettletime": {"name": "Slew Settle Time", "device_class": None, "unit": "s", "icon": "mdi:timer-sand", "precision": None},
+                "siteelevation": {"name": "Site Elevation", "device_class": SensorDeviceClass.DISTANCE, "unit": UnitOfLength.METERS, "icon": "mdi:elevation-rise", "precision": 1},
+                "slewsettletime": {"name": "Slew Settle Time", "device_class": SensorDeviceClass.DURATION, "unit": UnitOfTime.SECONDS, "icon": "mdi:timer-sand", "precision": None},
             }
             for prop, config in basic_props.items():
                 if prop in data:

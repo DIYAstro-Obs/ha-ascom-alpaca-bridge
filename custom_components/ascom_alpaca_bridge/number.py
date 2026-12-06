@@ -1,11 +1,15 @@
 from homeassistant.components.number import NumberEntity, NumberMode
 
-from .const import DOMAIN, LOGGER
+from .const import LOGGER
 from .base import AlpacaEntity
+
+# The coordinator does the requests; commands of different entities may run at the same time (as before)
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(hass, entry, async_add_entities):
     """Set up the number platform."""
-    coordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
     
     entities = []
     for device in coordinator.devices:

@@ -53,5 +53,34 @@
                 }
             }
         }
+    },
+    "exceptions": {
+        "unknown_device": {
+            "message": "Unknown device {device_id}"
+        },
+        "not_a_device_of_type": {
+            "message": "The selected device is not a {device_type} of this integration"
+        },
+        "no_device_of_type": {
+            "message": "No {device_type} is configured"
+        },
+        "several_devices": {
+            "message": "There are several {device_type} devices: select one with device_id"
+        },
+        "not_supported": {
+            "message": "The {device_type} does not support {action} ({capability} is false)"
+        },
+        "device_parked": {
+            "message": "{device_type} {device_number} is parked, unpark it first"
+        },
+        "command_http_error": {
+            "message": "{device_type} {device_number}: {command} failed, the server answered HTTP {status}"
+        },
+        "command_no_answer": {
+            "message": "{device_type} {device_number}: {command} failed, no answer from {host}:{port} ({error})"
+        },
+        "command_failed": {
+            "message": "{device_type} {device_number}: {command} failed: {message} (Alpaca error {error_number})"
+        }
     }
 }

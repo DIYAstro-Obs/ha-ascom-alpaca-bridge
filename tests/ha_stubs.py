@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import enum
+import json
 import sys
 import types
 from pathlib import Path
@@ -40,7 +41,22 @@ class ClientTimeout:
 
 # --- homeassistant.exceptions / helpers.update_coordinator ---------------------------------------
 class HomeAssistantError(Exception):
-    pass
+    """With a translation key the message comes from the integration's strings.json, as in Home Assistant:
+    a missing key or placeholder fails the test."""
+
+    def __init__(self, *args, translation_domain=None, translation_key=None, translation_placeholders=None):
+        super().__init__(*args)
+        self.translation_domain = translation_domain
+        self.translation_key = translation_key
+        self.translation_placeholders = translation_placeholders
+
+    def __str__(self):
+        if self.args or not self.translation_key:
+            return super().__str__()
+        strings = json.loads(
+            (CUSTOM_COMPONENTS / self.translation_domain / "strings.json").read_text(encoding="utf-8")
+        )
+        return strings["exceptions"][self.translation_key]["message"].format(**(self.translation_placeholders or {}))
 
 
 class ConfigEntryNotReady(HomeAssistantError):
@@ -171,6 +187,30 @@ class FakeTask:
         return self.cancelled
 
 
+class DeviceInfo:
+    """Like the dataclass of Home Assistant 2026.11: keywords only, known fields only, no access like a dict."""
+
+    FIELDS = frozenset({
+        "configuration_url", "connections", "entry_type", "hw_version", "identifiers", "manufacturer", "model",
+        "model_id", "name", "serial_number", "suggested_area", "sw_version", "translation_key",
+        "translation_placeholders", "via_device",
+    })
+
+    def __init__(self, **fields):
+        unknown = set(fields) - self.FIELDS
+        if unknown:
+            raise TypeError(f"DeviceInfo got unknown fields {sorted(unknown)}")
+        self.__dict__.update(fields)
+
+    def __eq__(self, other):
+        return isinstance(other, DeviceInfo) and vars(self) == vars(other)
+
+
+class ConfigEntryState(enum.Enum):
+    LOADED = "loaded"
+    NOT_LOADED = "not_loaded"
+
+
 class FakeDeviceRegistry:
     """The device registry: devices with `id`, `identifiers`, `config_entries`."""
 
@@ -194,6 +234,13 @@ class FakeDeviceRegistry:
     def async_update_device(self, device_id, new_identifiers=None):
         if new_identifiers is not None:
             self.devices[device_id].identifiers = set(new_identifiers)
+
+    def async_remove_device(self, device_id):
+        self.devices.pop(device_id)
+
+
+def _entries_for_config_entry(registry, entry_id):
+    return [device for device in registry.devices.values() if entry_id in device.config_entries]
 
 
 class FakeServices:
@@ -239,6 +286,10 @@ class FakeConfigEntries:
 
     def __init__(self):
         self.reloads = []
+        self.entries = []  # the config entries of the integration (set by the test)
+
+    def async_entries(self, domain):
+        return [entry for entry in self.entries if getattr(entry, "domain", domain) == domain]
 
     def async_update_entry(self, entry, *, unique_id=..., title=..., data=..., options=...):
         for name, value in (("unique_id", unique_id), ("title", title), ("data", data), ("options", options)):
@@ -282,7 +333,13 @@ def install() -> None:
 
     ha = _mod("homeassistant")
     _mod("homeassistant.core", HomeAssistant=object, ServiceCall=object, callback=lambda func: func)
-    _mod("homeassistant.config_entries", ConfigEntry=object, ConfigFlow=ConfigFlow, OptionsFlow=OptionsFlow)
+    _mod(
+        "homeassistant.config_entries",
+        ConfigEntry=object,
+        ConfigEntryState=ConfigEntryState,
+        ConfigFlow=ConfigFlow,
+        OptionsFlow=OptionsFlow,
+    )
     _mod(
         "homeassistant.exceptions",
         HomeAssistantError=HomeAssistantError,
@@ -292,6 +349,10 @@ def install() -> None:
     _mod(
         "homeassistant.const",
         PERCENTAGE="%",
+        LIGHT_LUX="lx",
+        UnitOfLength=types.SimpleNamespace(METERS="m"),
+        UnitOfTime=types.SimpleNamespace(SECONDS="s"),
+        UnitOfVolumetricFlux=types.SimpleNamespace(MILLIMETERS_PER_HOUR="mm/h"),
         UnitOfPressure=types.SimpleNamespace(HPA="hPa"),
         UnitOfTemperature=types.SimpleNamespace(CELSIUS="°C"),
         UnitOfSpeed=types.SimpleNamespace(METERS_PER_SECOND="m/s"),
@@ -313,11 +374,16 @@ def install() -> None:
         multi_select=lambda mapping: (lambda value: value),
         ensure_list=_cv_ensure_list,
         boolean=_cv_boolean,
+        config_entry_only_config_schema=lambda domain: ("config_entry_only", domain),
     )
     helpers.device_registry = _mod(
-        "homeassistant.helpers.device_registry", async_get=lambda hass: hass.device_registry
+        "homeassistant.helpers.device_registry",
+        async_get=lambda hass: hass.device_registry,
+        async_entries_for_config_entry=_entries_for_config_entry,
+        DeviceEntry=object,
+        DeviceInfo=DeviceInfo,
     )
-    helpers.entity = _mod("homeassistant.helpers.entity", DeviceInfo=dict)
+    helpers.typing = _mod("homeassistant.helpers.typing", ConfigType=dict)
     ha.helpers = helpers
 
     components = _mod("homeassistant.components")
@@ -327,6 +393,10 @@ def install() -> None:
         CoverDeviceClass=types.SimpleNamespace(AWNING="awning"),
         CoverEntityFeature=CoverEntityFeature,
     )
+    def _redact(data, to_redact):
+        return {key: "**REDACTED**" if key in to_redact else value for key, value in data.items()}
+
+    components.diagnostics = _mod("homeassistant.components.diagnostics", async_redact_data=_redact)
     components.camera = _mod("homeassistant.components.camera", Camera=type("Camera", (), {"__init__": lambda self: None}))
     components.number = _mod(
         "homeassistant.components.number",
@@ -345,7 +415,9 @@ def install() -> None:
         "homeassistant.components.sensor",
         SensorEntity=type("SensorEntity", (), {}),
         SensorDeviceClass=types.SimpleNamespace(
-            TEMPERATURE="temperature", HUMIDITY="humidity", PRESSURE="pressure", WIND_SPEED="wind_speed", POWER_FACTOR="power_factor"
+            TEMPERATURE="temperature", HUMIDITY="humidity", PRESSURE="pressure", WIND_SPEED="wind_speed", POWER_FACTOR="power_factor",
+            PRECIPITATION_INTENSITY="precipitation_intensity", ILLUMINANCE="illuminance", DISTANCE="distance",
+            DURATION="duration",
         ),
         SensorStateClass=types.SimpleNamespace(MEASUREMENT="measurement"),
     )

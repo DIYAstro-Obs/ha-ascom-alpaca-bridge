@@ -1,6 +1,6 @@
 """Base entity for Alpaca Bridge."""
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceInfo
 
 from .coordinator import AlpacaDataUpdateCoordinator
 from .const import DOMAIN

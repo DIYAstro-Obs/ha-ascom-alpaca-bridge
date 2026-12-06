@@ -10,14 +10,17 @@ from PIL import Image
 from homeassistant.components.camera import Camera
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .const import DOMAIN
 from .base import AlpacaEntity
 
 LOGGER = logging.getLogger(__package__)
 
+# The coordinator does the requests; commands of different entities may run at the same time (as before)
+PARALLEL_UPDATES = 0
+
+
 async def async_setup_entry(hass, entry, async_add_entities):
     """Set up the camera platform."""
-    coordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
     entities = []
     for device in coordinator.devices:
         if device["DeviceType"].lower() == "camera":

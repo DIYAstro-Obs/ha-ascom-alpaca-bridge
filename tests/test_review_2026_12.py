@@ -9,7 +9,7 @@ import pytest
 import voluptuous as vol
 
 from ha_stubs import ServiceValidationError
-from helpers import FakeAlpaca, device, image_bytes, make_coordinator, run
+from helpers import FakeAlpaca, device, image_bytes, load, make_coordinator, run
 
 bridge = importlib.import_module("ascom_alpaca_bridge")
 const = importlib.import_module("ascom_alpaca_bridge.const")
@@ -30,7 +30,7 @@ def _setup(devices, data):
     coordinator = make_coordinator(alpaca, devices)
     coordinator.data = data
     hass = coordinator.hass
-    hass.data[DOMAIN] = {"entry": coordinator}
+    load(coordinator)
     bridge._register_services(hass)
     return alpaca, hass, coordinator
 

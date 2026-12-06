@@ -2,7 +2,7 @@
 import importlib
 import types
 
-from helpers import FakeAlpaca, device, make_coordinator, run
+from helpers import FakeAlpaca, device, loaded_entry, make_coordinator, run
 
 bridge = importlib.import_module("ascom_alpaca_bridge")
 sensor_mod = importlib.import_module("ascom_alpaca_bridge.sensor")
@@ -11,10 +11,9 @@ number_mod = importlib.import_module("ascom_alpaca_bridge.number")
 
 def test_the_options_listener_applies_interval_and_max_sensor_age():
     coordinator = make_coordinator(FakeAlpaca(), [device("ObservingConditions")], scan_interval=10, max_sensor_age=600)
-    coordinator.hass.data["ascom_alpaca_bridge"] = {"entry-1": coordinator}
     coordinator.entry_data = {"host": "10.0.0.5", "port": 11111}
-    entry = types.SimpleNamespace(
-        entry_id="entry-1", data={"host": "10.0.0.5", "port": 11111}, options={"scan_interval": 30, "max_sensor_age": 90}
+    entry = loaded_entry(
+        coordinator, "entry-1", data={"host": "10.0.0.5", "port": 11111}, options={"scan_interval": 30, "max_sensor_age": 90}
     )
 
     run(bridge._async_update_listener(coordinator.hass, entry))
@@ -27,9 +26,8 @@ def test_the_options_listener_applies_interval_and_max_sensor_age():
 def test_the_listener_reloads_the_entry_when_the_reconfigure_changed_its_data():
     """The reconfigure flow only updates the entry (no reload of its own, see config_flow): the listener reloads."""
     coordinator = make_coordinator(FakeAlpaca(), [device("ObservingConditions")])
-    coordinator.hass.data["ascom_alpaca_bridge"] = {"entry-1": coordinator}
     coordinator.entry_data = {"host": "10.0.0.5", "port": 11111}
-    entry = types.SimpleNamespace(entry_id="entry-1", data={"host": "10.0.0.77", "port": 11111}, options={})
+    entry = loaded_entry(coordinator, "entry-1", data={"host": "10.0.0.77", "port": 11111}, options={})
 
     run(bridge._async_update_listener(coordinator.hass, entry))
 
@@ -46,13 +44,12 @@ def _telescope_coordinator():
             "capabilities": {"cansetdeclinationrate": True, "cansetrightascensionrate": True},
         }
     }
-    coordinator.hass.data["ascom_alpaca_bridge"] = {"e": coordinator}
     return coordinator
 
 
 def _setup(module, coordinator):
     added = []
-    entry = types.SimpleNamespace(entry_id="e")
+    entry = loaded_entry(coordinator, "e")
     run(module.async_setup_entry(coordinator.hass, entry, lambda entities: added.extend(entities)))
     return added
 

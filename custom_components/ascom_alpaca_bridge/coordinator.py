@@ -7,6 +7,7 @@ from typing import Any, Callable, Dict
 
 import aiohttp
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -469,22 +470,38 @@ class AlpacaDataUpdateCoordinator(DataUpdateCoordinator):
         }
         if data:
             payload.update(data)
+        # placeholders of the error messages
+        where = {"device_type": dev_type, "device_number": str(dev_num), "command": command}
 
         try:
             async with session.put(url, data=payload, timeout=aiohttp.ClientTimeout(total=10)) as response:
                 if response.status != 200:
-                    raise HomeAssistantError(f"{dev_type} {dev_num}: {command} failed, the server answered HTTP {response.status}")
+                    raise HomeAssistantError(
+                        translation_domain=DOMAIN,
+                        translation_key="command_http_error",
+                        translation_placeholders={**where, "status": str(response.status)},
+                    )
                 res = await response.json()
         except HomeAssistantError:
             raise
         except Exception as err:
-            raise HomeAssistantError(f"{dev_type} {dev_num}: {command} failed, no answer from {self.host}:{self.port} ({err})") from err
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_no_answer",
+                translation_placeholders={
+                    **where, "host": self.host, "port": str(self.port), "error": str(err) or type(err).__name__
+                },
+            ) from err
 
         err_num = res.get("ErrorNumber")
         if err_num != 0:
             message = res.get("ErrorMessage") or "no message"
             LOGGER.debug("Alpaca command %s failed (error %s): %s", command, err_num, message)
-            raise HomeAssistantError(f"{dev_type} {dev_num}: {command} failed: {message} (Alpaca error {err_num})")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+                translation_placeholders={**where, "message": str(message), "error_number": str(err_num)},
+            )
 
         # Schedule a fast follow-up poll to catch quick state changes (Smart Polling)
         self._schedule_smart_poll()
@@ -499,7 +516,11 @@ class AlpacaDataUpdateCoordinator(DataUpdateCoordinator):
         dev_key = f"{dev_type.lower()}_{dev_num}"
         data = (self.data or {}).get(dev_key, {})
         if data.get("atpark"):
-            raise ServiceValidationError(f"{dev_type} {dev_num} is parked, unpark it first")
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="device_parked",
+                translation_placeholders={"device_type": dev_type, "device_number": str(dev_num)},
+            )
         tracking = data.get("tracking")
         if altaz and tracking:
             await self.send_command(dev_type, dev_num, "tracking", {"Tracking": "False"})
@@ -525,3 +546,7 @@ class AlpacaDataUpdateCoordinator(DataUpdateCoordinator):
         for _ in range(3):
             await asyncio.sleep(1.5)
             await self.async_refresh()
+
+
+# A loaded entry keeps its coordinator in entry.runtime_data
+type AlpacaBridgeConfigEntry = ConfigEntry[AlpacaDataUpdateCoordinator]
