@@ -37,7 +37,8 @@
 - One integration per repo. Everything it needs at runtime lives in `custom_components/<domain>/`: the Marketplace
   installs only that folder.
 - Custom integrations are not translated on Lokalise: HA reads `translations/*.json`. When you change `strings.json`,
-  make the same change in `translations/en.json` (the two files stay identical).
+  make the same change in `translations/en.json` (the two files stay identical). Placeholders are never put in
+  single quotes (`'{name}'`): hassfest refuses that; use double quotes or none.
 - Constants (`DOMAIN`, `CONF_*`, `PLATFORMS`, defaults) live in `const.py`.
 
 ## 3. `manifest.json`
@@ -46,7 +47,8 @@
   `integration_type` and `iot_class`.
 - `domain` never changes once published.
 - `version` is SemVer (`0.30.0`). The Marketplace refuses an install without a valid version.
-- `requirements` lists only packages HA does not already ship, with a minimum or pinned version.
+- `requirements` lists only packages HA does not already ship (hassfest refuses e.g. `Pillow`, `aiohttp`), with a
+  minimum or pinned version.
 - Key order as hassfest expects it: `domain`, `name`, then the rest alphabetically.
 - If a version constant is duplicated in code (e.g. `SERVER_VERSION`, `SAFETY_DRIVER_VERSION`), bump it together
   with `manifest.json`.

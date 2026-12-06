@@ -40,6 +40,27 @@ def test_manifest_version_is_semver():
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
 
 
+# Packages Home Assistant itself depends on: hassfest refuses them in the requirements of a custom integration.
+HA_SHIPS = {"aiohttp", "jinja2", "pillow", "pyyaml", "requests", "voluptuous"}
+
+
+def test_manifest_requirements_do_not_repeat_packages_home_assistant_ships():
+    _, manifest = _manifest()
+    for requirement in manifest.get("requirements", []):
+        name = re.split(r"[<>=!~\[; ]", requirement, maxsplit=1)[0].strip().lower()
+        assert name not in HA_SHIPS, requirement
+
+
+def test_translations_have_no_placeholder_inside_single_quotes():
+    # hassfest: "the string should not contain placeholders inside single quotes" (ICU message format).
+    path, _ = _manifest()
+    files = [path.parent / "strings.json", *(path.parent / "translations").glob("*.json")]
+    for file in files:
+        if file.exists():
+            found = re.findall(r"'\{[^}]*\}'", file.read_text(encoding="utf-8"))
+            assert not found, f"{file.name}: {found}"
+
+
 def test_hacs_json_names_the_minimum_home_assistant_version():
     hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
     assert hacs["name"]

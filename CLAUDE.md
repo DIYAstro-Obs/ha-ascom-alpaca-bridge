@@ -14,7 +14,8 @@
 - **Actions:** telescope, rotator, focuser, dome and camera commands in `services.yaml`
   (registered in `__init__.py`).
 - **Key files:** `coordinator.py` (polling, smart poll, commands), `base.py` (shared entity base), `identity.py`
-  (unique IDs of devices), `camera.py` (ImageBytes, 16→8-bit stretch, needs Pillow).
+  (unique IDs of devices), `camera.py` (ImageBytes, 16→8-bit stretch with Pillow; Home Assistant ships Pillow, so
+  hassfest forbids listing it in `requirements`).
 - **Minimum HA:** 2026.2.0 (`hacs.json`) · **Python:** 3.14
 - **Status:** under development; the README warns that breaking changes are likely. Still ask before breaking
   `unique_id`s or config-entry data.
