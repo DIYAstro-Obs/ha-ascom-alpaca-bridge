@@ -1,6 +1,9 @@
 {
   "domain": "ascom_alpaca_bridge",
   "name": "ASCOM Alpaca Bridge",
+  "categories": [
+    "hubs_protocols"
+  ],
   "codeowners": [
     "@DIYAstro",
     "@DiMoGro1"
