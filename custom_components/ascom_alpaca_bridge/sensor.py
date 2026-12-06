@@ -68,19 +68,19 @@ async def async_setup_entry(hass, entry, async_add_entities):
     for device in coordinator.devices:
         if device["DeviceType"].lower() == "observingconditions":
             properties = {
-                "cloudcover": {"name": "Cloud Cover", "device_class": None, "unit": PERCENTAGE, "icon": "mdi:cloud", "precision": 1},
-                "dewpoint": {"name": "Dew Point", "device_class": SensorDeviceClass.TEMPERATURE, "unit": UnitOfTemperature.CELSIUS, "icon": "mdi:thermometer-water", "precision": 1},
-                "humidity": {"name": "Humidity", "device_class": SensorDeviceClass.HUMIDITY, "unit": PERCENTAGE, "icon": "mdi:water-percent", "precision": 1},
-                "pressure": {"name": "Pressure", "device_class": SensorDeviceClass.PRESSURE, "unit": UnitOfPressure.HPA, "icon": "mdi:gauge", "precision": 1},
-                "temperature": {"name": "Temperature", "device_class": SensorDeviceClass.TEMPERATURE, "unit": UnitOfTemperature.CELSIUS, "icon": "mdi:thermometer", "precision": 1},
-                "windspeed": {"name": "Wind Speed", "device_class": SensorDeviceClass.WIND_SPEED, "unit": UnitOfSpeed.METERS_PER_SECOND, "icon": "mdi:weather-windy", "precision": 1},
-                "windgust": {"name": "Wind Gust", "device_class": SensorDeviceClass.WIND_SPEED, "unit": UnitOfSpeed.METERS_PER_SECOND, "icon": "mdi:weather-windy-variant", "precision": 1},
-                "winddirection": {"name": "Wind Direction", "device_class": None, "unit": "°", "icon": "mdi:compass", "precision": 0},
-                "rainrate": {"name": "Rain Rate", "device_class": SensorDeviceClass.PRECIPITATION_INTENSITY, "unit": UnitOfVolumetricFlux.MILLIMETERS_PER_HOUR, "icon": "mdi:weather-rainy", "precision": 2},
-                "starfwhm": {"name": "Star FWHM", "device_class": None, "unit": "arcsec", "icon": "mdi:star", "precision": 2},
-                "skybrightness": {"name": "Sky Brightness", "device_class": SensorDeviceClass.ILLUMINANCE, "unit": LIGHT_LUX, "icon": "mdi:brightness-5", "precision": 2},
-                "skyquality": {"name": "Sky Quality", "device_class": None, "unit": "mag/arcsec²", "icon": "mdi:star-shooting", "precision": 2},
-                "skytemperature": {"name": "Sky Temperature", "device_class": SensorDeviceClass.TEMPERATURE, "unit": UnitOfTemperature.CELSIUS, "icon": "mdi:thermometer-lines", "precision": 1},
+                "cloudcover": {"device_class": None, "unit": PERCENTAGE, "precision": 1},
+                "dewpoint": {"device_class": SensorDeviceClass.TEMPERATURE, "unit": UnitOfTemperature.CELSIUS, "precision": 1},
+                "humidity": {"device_class": SensorDeviceClass.HUMIDITY, "unit": PERCENTAGE, "precision": 1},
+                "pressure": {"device_class": SensorDeviceClass.PRESSURE, "unit": UnitOfPressure.HPA, "precision": 1},
+                "temperature": {"device_class": SensorDeviceClass.TEMPERATURE, "unit": UnitOfTemperature.CELSIUS, "precision": 1},
+                "windspeed": {"device_class": SensorDeviceClass.WIND_SPEED, "unit": UnitOfSpeed.METERS_PER_SECOND, "precision": 1},
+                "windgust": {"device_class": SensorDeviceClass.WIND_SPEED, "unit": UnitOfSpeed.METERS_PER_SECOND, "precision": 1},
+                "winddirection": {"device_class": None, "unit": "°", "precision": 0},
+                "rainrate": {"device_class": SensorDeviceClass.PRECIPITATION_INTENSITY, "unit": UnitOfVolumetricFlux.MILLIMETERS_PER_HOUR, "precision": 2},
+                "starfwhm": {"device_class": None, "unit": "arcsec", "precision": 2},
+                "skybrightness": {"device_class": SensorDeviceClass.ILLUMINANCE, "unit": LIGHT_LUX, "precision": 2},
+                "skyquality": {"device_class": None, "unit": "mag/arcsec²", "precision": 2},
+                "skytemperature": {"device_class": SensorDeviceClass.TEMPERATURE, "unit": UnitOfTemperature.CELSIUS, "precision": 1},
             }
             
             dev_key = f"observingconditions_{device['DeviceNumber']}"
@@ -112,20 +112,20 @@ async def async_setup_entry(hass, entry, async_add_entities):
             # State sensor
             entities.append(AlpacaTelescopeTextSensor(
                 coordinator, device, "camerastate",
-                {"name": "Camera State", "icon": "mdi:camera-iris", "mapper": CAMERA_STATE_MAP.get}
+                {"mapper": CAMERA_STATE_MAP.get}
             ))
             
             # Numeric sensors
             numeric_props = {
-                "ccdtemperature": {"name": "CCD Temperature", "unit": UnitOfTemperature.CELSIUS, "class": SensorDeviceClass.TEMPERATURE},
-                "heatsinktemperature": {"name": "Heatsink Temperature", "unit": UnitOfTemperature.CELSIUS, "class": SensorDeviceClass.TEMPERATURE},
-                "coolerpower": {"name": "Cooler Power", "unit": PERCENTAGE, "class": SensorDeviceClass.POWER_FACTOR},
-                "percentcompleted": {"name": "Exposure Progress", "unit": PERCENTAGE, "class": None},
-                "electronsperadu": {"name": "Electrons per ADU", "unit": "e-/ADU", "class": None},
-                "fullwellcapacity": {"name": "Full Well Capacity", "unit": "e-", "class": None},
-                "maxadu": {"name": "Max ADU", "unit": "ADU", "class": None},
-                "pixelsizex": {"name": "Pixel Size X", "unit": "µm", "class": None},
-                "pixelsizey": {"name": "Pixel Size Y", "unit": "µm", "class": None},
+                "ccdtemperature": {"unit": UnitOfTemperature.CELSIUS, "class": SensorDeviceClass.TEMPERATURE},
+                "heatsinktemperature": {"unit": UnitOfTemperature.CELSIUS, "class": SensorDeviceClass.TEMPERATURE},
+                "coolerpower": {"unit": PERCENTAGE, "class": SensorDeviceClass.POWER_FACTOR},
+                "percentcompleted": {"unit": PERCENTAGE, "class": None},
+                "electronsperadu": {"unit": "e-/ADU", "class": None},
+                "fullwellcapacity": {"unit": "e-", "class": None},
+                "maxadu": {"unit": "ADU", "class": None},
+                "pixelsizex": {"unit": "µm", "class": None},
+                "pixelsizey": {"unit": "µm", "class": None},
             }
             
             for prop, conf in numeric_props.items():
@@ -134,8 +134,6 @@ async def async_setup_entry(hass, entry, async_add_entities):
                 entities.append(AlpacaObservingConditionSensor(
                     coordinator, device, prop,
                     {
-                        "name": conf["name"],
-                        "icon": "mdi:chart-bell-curve" if "adu" in prop else "mdi:camera-outline",
                         "unit": conf["unit"],
                         "device_class": conf["class"],
                     }
@@ -147,24 +145,24 @@ async def async_setup_entry(hass, entry, async_add_entities):
             caps = data.get("capabilities", {})
             
             telescope_props = {
-                "rightascension": {"name": "Right Ascension", "icon": "mdi:axis-x-rotate-clockwise", "format": "hms"},
-                "declination": {"name": "Declination", "icon": "mdi:axis-y-rotate-clockwise", "format": "dms"},
-                "altitude": {"name": "Altitude", "icon": "mdi:angle-acute", "format": "dms"},
-                "azimuth": {"name": "Azimuth", "icon": "mdi:compass", "format": "dms"},
-                "siderealtime": {"name": "Sidereal Time", "icon": "mdi:clock-star-four-points", "format": "hms"},
+                "rightascension": {"format": "hms"},
+                "declination": {"format": "dms"},
+                "altitude": {"format": "dms"},
+                "azimuth": {"format": "dms"},
+                "siderealtime": {"format": "hms"},
             }
             for prop, config in telescope_props.items():
                 if prop in data:
                     entities.append(AlpacaTelescopeCoordSensor(coordinator, device, prop, config))
                     
             text_props = {
-                "alignmentmode": {"name": "Alignment Mode", "icon": "mdi:axis-arrow", "mapper": ALIGNMENT_MODE_MAP.get},
-                "equatorialsystem": {"name": "Equatorial System", "icon": "mdi:earth", "mapper": EQUATORIAL_SYSTEM_MAP.get},
+                "alignmentmode": {"mapper": ALIGNMENT_MODE_MAP.get},
+                "equatorialsystem": {"mapper": EQUATORIAL_SYSTEM_MAP.get},
                 # sideofpier: shown as select in select.py when cansetpierside=True;
                 # kept here for read-only mounts (cansetpierside=False)
-                "sideofpier": {"name": "Side of Pier", "icon": "mdi:scale-balance", "mapper": PIER_SIDE_MAP.get},
+                "sideofpier": {"mapper": PIER_SIDE_MAP.get},
                 # trackingrate is handled by select.py (R/W) — no need for a separate sensor
-                "utcdate": {"name": "UTC Date", "icon": "mdi:clock-outline", "mapper": _identity_map},
+                "utcdate": {"mapper": _identity_map},
             }
             for prop, config in text_props.items():
                 if prop in data:
@@ -174,17 +172,17 @@ async def async_setup_entry(hass, entry, async_add_entities):
             if "trackingrate" in data and not caps.get("cansettracking"):
                 entities.append(AlpacaTelescopeTextSensor(
                     coordinator, device, "trackingrate",
-                    {"name": "Tracking Rate", "icon": "mdi:speedometer", "mapper": TRACKING_RATES_MAP.get}
+                    {"mapper": TRACKING_RATES_MAP.get}
                 ))
                     
             basic_props = {
-                "aperturearea": {"name": "Aperture Area", "device_class": None, "unit": "m²", "icon": "mdi:circle-outline", "precision": None},
-                "aperturediameter": {"name": "Aperture Diameter", "device_class": None, "unit": "m", "icon": "mdi:diameter-outline", "precision": 3},
-                "focallength": {"name": "Focal Length", "device_class": None, "unit": "m", "icon": "mdi:arrow-expand-horizontal", "precision": 3},
-                "sitelatitude": {"name": "Site Latitude", "device_class": None, "unit": "°", "icon": "mdi:latitude", "precision": 4},
-                "sitelongitude": {"name": "Site Longitude", "device_class": None, "unit": "°", "icon": "mdi:longitude", "precision": 4},
-                "siteelevation": {"name": "Site Elevation", "device_class": SensorDeviceClass.DISTANCE, "unit": UnitOfLength.METERS, "icon": "mdi:elevation-rise", "precision": 1},
-                "slewsettletime": {"name": "Slew Settle Time", "device_class": SensorDeviceClass.DURATION, "unit": UnitOfTime.SECONDS, "icon": "mdi:timer-sand", "precision": None},
+                "aperturearea": {"device_class": None, "unit": "m²", "precision": None},
+                "aperturediameter": {"device_class": None, "unit": "m", "precision": 3},
+                "focallength": {"device_class": None, "unit": "m", "precision": 3},
+                "sitelatitude": {"device_class": None, "unit": "°", "precision": 4},
+                "sitelongitude": {"device_class": None, "unit": "°", "precision": 4},
+                "siteelevation": {"device_class": SensorDeviceClass.DISTANCE, "unit": UnitOfLength.METERS, "precision": 1},
+                "slewsettletime": {"device_class": SensorDeviceClass.DURATION, "unit": UnitOfTime.SECONDS, "precision": None},
             }
             for prop, config in basic_props.items():
                 if prop in data:
@@ -192,28 +190,28 @@ async def async_setup_entry(hass, entry, async_add_entities):
                     
             if caps.get("cansetdeclinationrate") and "declinationrate" in data:
                 entities.append(AlpacaObservingConditionSensor(coordinator, device, "declinationrate", 
-                    {"name": "Declination Rate", "device_class": None, "unit": "arcsec/s", "icon": "mdi:delta", "precision": 5}))
+                    {"device_class": None, "unit": "arcsec/s", "precision": 5}))
             if caps.get("cansetrightascensionrate") and "rightascensionrate" in data:
                 entities.append(AlpacaObservingConditionSensor(coordinator, device, "rightascensionrate", 
-                    {"name": "RA Rate", "device_class": None, "unit": "s/s", "icon": "mdi:delta", "precision": 5}))
+                    {"device_class": None, "unit": "s/s", "precision": 5}))
                     
             if caps.get("cansetguiderates"):
                 if "guideratedeclination" in data:
                     entities.append(AlpacaObservingConditionSensor(coordinator, device, "guideratedeclination", 
-                        {"name": "Guide Rate Dec", "device_class": None, "unit": "°/s", "icon": "mdi:speedometer", "precision": 5}))
+                        {"device_class": None, "unit": "°/s", "precision": 5}))
                 if "guideraterightascension" in data:
                     entities.append(AlpacaObservingConditionSensor(coordinator, device, "guideraterightascension", 
-                        {"name": "Guide Rate RA", "device_class": None, "unit": "°/s", "icon": "mdi:speedometer", "precision": 5}))
+                        {"device_class": None, "unit": "°/s", "precision": 5}))
 
         elif device["DeviceType"].lower() == "rotator":
             dev_key = f"rotator_{device['DeviceNumber']}"
             data = coordinator.data.get(dev_key, {})
             
             rotator_props = {
-                "position": {"name": "Position", "device_class": None, "unit": "°", "icon": "mdi:rotate-right", "precision": 2},
-                "targetposition": {"name": "Target Position", "device_class": None, "unit": "°", "icon": "mdi:target", "precision": 2},
-                "mechanicalposition": {"name": "Mechanical Position", "device_class": None, "unit": "°", "icon": "mdi:cog-rotate-right", "precision": 2},
-                "stepsize": {"name": "Step Size", "device_class": None, "unit": "°", "icon": "mdi:ruler", "precision": 4},
+                "position": {"device_class": None, "unit": "°", "precision": 2},
+                "targetposition": {"device_class": None, "unit": "°", "precision": 2},
+                "mechanicalposition": {"device_class": None, "unit": "°", "precision": 2},
+                "stepsize": {"device_class": None, "unit": "°", "precision": 4},
             }
             for prop, config in rotator_props.items():
                 if prop in data:
@@ -224,11 +222,11 @@ async def async_setup_entry(hass, entry, async_add_entities):
             data = coordinator.data.get(dev_key, {})
             
             focuser_props = {
-                "position": {"name": "Position", "device_class": None, "unit": "Steps", "icon": "mdi:arrow-up-down", "precision": 0},
-                "temperature": {"name": "Temperature", "device_class": SensorDeviceClass.TEMPERATURE, "unit": UnitOfTemperature.CELSIUS, "icon": "mdi:thermometer", "precision": 1},
-                "stepsize": {"name": "Step Size", "device_class": None, "unit": "µm", "icon": "mdi:ruler", "precision": 4},
-                "maxstep": {"name": "Max Step", "device_class": None, "unit": "Steps", "icon": "mdi:format-vertical-align-top", "precision": 0},
-                "maxincrement": {"name": "Max Increment", "device_class": None, "unit": "Steps", "icon": "mdi:plus-box-outline", "precision": 0},
+                "position": {"device_class": None, "unit": "Steps", "precision": 0},
+                "temperature": {"device_class": SensorDeviceClass.TEMPERATURE, "unit": UnitOfTemperature.CELSIUS, "precision": 1},
+                "stepsize": {"device_class": None, "unit": "µm", "precision": 4},
+                "maxstep": {"device_class": None, "unit": "Steps", "precision": 0},
+                "maxincrement": {"device_class": None, "unit": "Steps", "precision": 0},
             }
             for prop, config in focuser_props.items():
                 if prop in data:
@@ -239,8 +237,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
             data = coordinator.data.get(dev_key, {})
             
             dome_props = {
-                "altitude": {"name": "Altitude", "device_class": None, "unit": "°", "icon": "mdi:angle-acute", "precision": 1},
-                "azimuth": {"name": "Azimuth", "device_class": None, "unit": "°", "icon": "mdi:compass", "precision": 1},
+                "altitude": {"device_class": None, "unit": "°", "precision": 1},
+                "azimuth": {"device_class": None, "unit": "°", "precision": 1},
             }
             for prop, config in dome_props.items():
                 if prop in data:
@@ -265,11 +263,9 @@ class AlpacaObservingConditionSensor(AlpacaEntity, SensorEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self.prop = prop
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{prop}"
         self._attr_device_class = config["device_class"]
         self._attr_native_unit_of_measurement = config["unit"]
-        self._attr_icon = config["icon"]
         self._attr_state_class = None if prop in STATIC_PROPS else SensorStateClass.MEASUREMENT
         if "precision" in config:
             self._attr_suggested_display_precision = config["precision"]
@@ -306,7 +302,7 @@ class AlpacaSwitchValueSensor(AlpacaEntity, SensorEntity):
         self.switch_id = switch_id
         
         name = self.coordinator.data.get(self.dev_key, {}).get(f"name_{switch_id}", f"Switch {switch_id}")
-        self._attr_name = f"{self._device_name} {name}"
+        self._attr_name = name  # the device's own name of the channel
         self._attr_unique_id = f"{super().unique_id}_{switch_id}_value"
         self._attr_state_class = SensorStateClass.MEASUREMENT
 
@@ -351,9 +347,7 @@ class AlpacaTelescopeCoordSensor(AlpacaEntity, SensorEntity):
         super().__init__(coordinator, device)
         self.prop = prop
         self._format = config["format"]  # "hms" or "dms"
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{prop}"
-        self._attr_icon = config["icon"]
 
     @property
     def native_value(self):
@@ -389,9 +383,7 @@ class AlpacaTelescopeTextSensor(AlpacaEntity, SensorEntity):
         super().__init__(coordinator, device)
         self.prop = prop
         self._mapper = config["mapper"]
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{prop}"
-        self._attr_icon = config["icon"]
 
     @property
     def native_value(self):
@@ -414,9 +406,7 @@ class AlpacaFilterWheelSensor(AlpacaEntity, SensorEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Filter"
         self._attr_unique_id = f"{super().unique_id}_filterwheel_name"
-        self._attr_icon = "mdi:camera-iris"
 
     @property
     def native_value(self):
@@ -459,9 +449,7 @@ class AlpacaFilterWheelOffsetSensor(AlpacaEntity, SensorEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Focus Offset"
         self._attr_unique_id = f"{super().unique_id}_filterwheel_offset"
-        self._attr_icon = "mdi:bullseye-arrow"
         self._attr_native_unit_of_measurement = "steps"
 
     @property

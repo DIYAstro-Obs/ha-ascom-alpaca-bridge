@@ -31,7 +31,7 @@ class AlpacaCover(AlpacaEntity, CoverEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name}"
+        self._attr_name = None  # the main entity of the device: it has the device's name
         self._attr_unique_id = f"{super().unique_id}_cover"
         self._attr_device_class = CoverDeviceClass.AWNING
         self._is_dome = self.dev_type.lower() == "dome"

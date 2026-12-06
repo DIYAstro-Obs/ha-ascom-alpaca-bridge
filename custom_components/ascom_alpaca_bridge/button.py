@@ -22,20 +22,20 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
             # Standard telescope action buttons
             if caps.get("canpark"):
-                entities.append(AlpacaTelescopeButton(coordinator, device, "park", {"name": "Park", "icon": "mdi:parking"}))
-                entities.append(AlpacaTelescopeButton(coordinator, device, "unpark", {"name": "Unpark", "icon": "mdi:car-brake-parking"}))
+                entities.append(AlpacaTelescopeButton(coordinator, device, "park", {}))
+                entities.append(AlpacaTelescopeButton(coordinator, device, "unpark", {}))
                 
             if caps.get("canfindhome"):
-                entities.append(AlpacaTelescopeButton(coordinator, device, "findhome", {"name": "Find Home", "icon": "mdi:home-search"}))
+                entities.append(AlpacaTelescopeButton(coordinator, device, "findhome", {}))
                 
             # Abort slew should always be available if possible
-            entities.append(AlpacaTelescopeButton(coordinator, device, "abortslew", {"name": "Abort Slew", "icon": "mdi:stop-circle"}))
+            entities.append(AlpacaTelescopeButton(coordinator, device, "abortslew", {}))
 
             # Slew buttons
             if caps.get("canslewasync"):
                 entities.append(AlpacaTelescopeSlewButton(
                     coordinator, device, "slewtocoordinatesasync",
-                    {"name": "Slew to RA/Dec", "icon": "mdi:telescope"},
+                    {},
                     target_keys=("target_ra", "target_dec"),
                     param_names=("RightAscension", "Declination"),
                 ))
@@ -43,7 +43,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             if caps.get("canslewaltazasync"):
                 entities.append(AlpacaTelescopeSlewButton(
                     coordinator, device, "slewtoaltazasync",
-                    {"name": "Slew to Alt/Az", "icon": "mdi:compass-rose"},
+                    {},
                     target_keys=("target_alt", "target_az"),
                     param_names=("Altitude", "Azimuth"),
                 ))
@@ -74,24 +74,24 @@ async def async_setup_entry(hass, entry, async_add_entities):
             data = coordinator.data.get(dev_key, {})
             caps = data.get("capabilities", {})
             if caps.get("cansetaltitude") and "altitude" in data:
-                entities.append(AlpacaDomeSlewAction(coordinator, device, "altitude", "Slew Target Altitude", "mdi:telescope"))
+                entities.append(AlpacaDomeSlewAction(coordinator, device, "altitude"))
             if caps.get("cansetazimuth") and "azimuth" in data:
-                entities.append(AlpacaDomeSlewAction(coordinator, device, "azimuth", "Slew Target Azimuth", "mdi:telescope"))
+                entities.append(AlpacaDomeSlewAction(coordinator, device, "azimuth"))
             if caps.get("canfindhome"):
-                entities.append(AlpacaDomeButton(coordinator, device, "findhome", "Find Home", "mdi:home-search"))
+                entities.append(AlpacaDomeButton(coordinator, device, "findhome"))
             if caps.get("canpark"):
-                entities.append(AlpacaDomeButton(coordinator, device, "park", "Park", "mdi:parking"))
+                entities.append(AlpacaDomeButton(coordinator, device, "park"))
             if caps.get("cansetpark"):
-                entities.append(AlpacaDomeButton(coordinator, device, "setpark", "Set Park", "mdi:map-marker"))
+                entities.append(AlpacaDomeButton(coordinator, device, "setpark"))
         elif device["DeviceType"].lower() == "camera":
             dev_key = f"camera_{device['DeviceNumber']}"
             data = coordinator.data.get(dev_key, {})
             caps = data.get("capabilities", {})
             
             if caps.get("canabortexposure", False):
-                entities.append(AlpacaCameraButton(coordinator, device, "abortexposure", "Abort Exposure", "mdi:camera-off"))
+                entities.append(AlpacaCameraButton(coordinator, device, "abortexposure"))
             if caps.get("canstopexposure", False):
-                entities.append(AlpacaCameraButton(coordinator, device, "stopexposure", "Stop Exposure", "mdi:stop-circle-outline"))
+                entities.append(AlpacaCameraButton(coordinator, device, "stopexposure"))
                 
             entities.append(AlpacaCameraStartExposureButton(coordinator, device))
             entities.append(AlpacaCameraApplySettingsButton(coordinator, device))
@@ -117,9 +117,7 @@ class AlpacaTelescopeButton(AlpacaEntity, ButtonEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self._command = command
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{command}"
-        self._attr_icon = config["icon"]
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -140,9 +138,7 @@ class AlpacaTelescopeSlewButton(AlpacaEntity, ButtonEntity):
         self._command = command
         self._target_keys = target_keys  # e.g. ("target_ra", "target_dec")
         self._param_names = param_names  # e.g. ("RightAscension", "Declination")
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{command}"
-        self._attr_icon = config["icon"]
 
     async def async_press(self) -> None:
         """Handle the button press – slew to target coordinates."""
@@ -173,9 +169,7 @@ class AlpacaRotatorHaltButton(AlpacaEntity, ButtonEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Halt"
         self._attr_unique_id = f"{super().unique_id}_halt"
-        self._attr_icon = "mdi:stop-circle"
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -190,9 +184,7 @@ class AlpacaFocuserHaltButton(AlpacaEntity, ButtonEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Halt"
         self._attr_unique_id = f"{super().unique_id}_halt"
-        self._attr_icon = "mdi:stop-circle"
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -204,13 +196,11 @@ class AlpacaFocuserHaltButton(AlpacaEntity, ButtonEntity):
 class AlpacaDomeButton(AlpacaEntity, ButtonEntity):
     """Dome simple command button."""
 
-    def __init__(self, coordinator, device, command, name, icon):
+    def __init__(self, coordinator, device, command):
         """Initialize."""
         super().__init__(coordinator, device)
         self._command = command
-        self._attr_name = f"{self._device_name} {name}"
         self._attr_unique_id = f"{super().unique_id}_{command}"
-        self._attr_icon = icon
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -222,13 +212,11 @@ class AlpacaDomeButton(AlpacaEntity, ButtonEntity):
 class AlpacaCameraButton(AlpacaEntity, ButtonEntity):
     """Camera simple command button."""
 
-    def __init__(self, coordinator, device, command, name, icon):
+    def __init__(self, coordinator, device, command):
         """Initialize."""
         super().__init__(coordinator, device)
         self._command = command
-        self._attr_name = f"{self._device_name} {name}"
         self._attr_unique_id = f"{super().unique_id}_{command}"
-        self._attr_icon = icon
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -243,9 +231,7 @@ class AlpacaCameraStartExposureButton(AlpacaEntity, ButtonEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Start Exposure"
         self._attr_unique_id = f"{super().unique_id}_startexposure"
-        self._attr_icon = "mdi:camera-iris"
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -264,9 +250,7 @@ class AlpacaRotatorMoveButton(AlpacaEntity, ButtonEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Move (Relative)"
         self._attr_unique_id = f"{super().unique_id}_move_relative_btn"
-        self._attr_icon = "mdi:rotate-right"
 
     async def async_press(self) -> None:
         """Send relative move command using the stored move_relative value."""
@@ -290,9 +274,7 @@ class AlpacaRotatorSyncButton(AlpacaEntity, ButtonEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Sync"
         self._attr_unique_id = f"{super().unique_id}_sync_btn"
-        self._attr_icon = "mdi:sync"
 
     async def async_press(self) -> None:
         """Send sync command using the stored sync_position value."""
@@ -314,9 +296,7 @@ class AlpacaFocuserMoveAction(AlpacaEntity, ButtonEntity):
     """Focuser Move button."""
     def __init__(self, coordinator, device):
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Move to Target"
         self._attr_unique_id = f"{super().unique_id}_move_target"
-        self._attr_icon = "mdi:arrow-right-bold-circle-outline"
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -332,9 +312,7 @@ class AlpacaRotatorMoveAbsoluteAction(AlpacaEntity, ButtonEntity):
     """Rotator Move Absolute button."""
     def __init__(self, coordinator, device):
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Move to Target Angle"
         self._attr_unique_id = f"{super().unique_id}_move_abs_btn"
-        self._attr_icon = "mdi:rotate-right-variant"
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -348,12 +326,10 @@ class AlpacaRotatorMoveAbsoluteAction(AlpacaEntity, ButtonEntity):
 
 class AlpacaDomeSlewAction(AlpacaEntity, ButtonEntity):
     """Dome Slew button."""
-    def __init__(self, coordinator, device, prop, name, icon):
+    def __init__(self, coordinator, device, prop):
         super().__init__(coordinator, device)
         self.prop = prop
-        self._attr_name = f"{self._device_name} {name}"
         self._attr_unique_id = f"{super().unique_id}_slew_{prop}"
-        self._attr_icon = icon
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -371,9 +347,7 @@ class AlpacaTelescopeFlipPierButton(AlpacaEntity, ButtonEntity):
     """Button to flip the pier side."""
     def __init__(self, coordinator, device):
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Flip Pier"
         self._attr_unique_id = f"{super().unique_id}_flippier"
-        self._attr_icon = "mdi:scale-balance"
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -399,9 +373,7 @@ class AlpacaCalibratorBrightnessButton(AlpacaEntity, ButtonEntity):
     """Button to apply target brightness to the CoverCalibrator."""
     def __init__(self, coordinator, device):
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Set Brightness"
         self._attr_unique_id = f"{super().unique_id}_set_brightness"
-        self._attr_icon = "mdi:brightness-6"
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -419,9 +391,7 @@ class AlpacaFilterWheelApplyButton(AlpacaEntity, ButtonEntity):
     """Button to apply the selected target filter."""
     def __init__(self, coordinator, device):
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Move to Target Filter"
         self._attr_unique_id = f"{super().unique_id}_apply_filter"
-        self._attr_icon = "mdi:camera-iris"
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -440,9 +410,7 @@ class AlpacaCameraApplySettingsButton(AlpacaEntity, ButtonEntity):
     """Button to apply camera target settings simultaneously."""
     def __init__(self, coordinator, device):
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Apply Camera Settings"
         self._attr_unique_id = f"{super().unique_id}_apply_camera_settings"
-        self._attr_icon = "mdi:content-save-cog"
 
     async def async_press(self) -> None:
         """Handle the button press."""
@@ -477,9 +445,7 @@ class AlpacaTelescopeApplySettingsButton(AlpacaEntity, ButtonEntity):
     """Button to apply telescope target settings simultaneously."""
     def __init__(self, coordinator, device):
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Apply Telescope Settings"
         self._attr_unique_id = f"{super().unique_id}_apply_telescope_settings"
-        self._attr_icon = "mdi:content-save-cog"
 
     async def async_press(self) -> None:
         """Handle the button press."""

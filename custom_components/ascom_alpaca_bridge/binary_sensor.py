@@ -28,9 +28,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
             dev_key = f"telescope_{device['DeviceNumber']}"
             data = coordinator.data.get(dev_key, {})
             telescope_status = {
-                "atpark": {"name": "Parked", "icon": "mdi:parking"},
-                "athome": {"name": "At Home", "icon": "mdi:home"},
-                "slewing": {"name": "Slewing", "icon": "mdi:rotate-orbit"},
+                "atpark": {},
+                "athome": {},
+                "slewing": {},
                 # doesrefraction is handled by switch.py (R/W) — no need for a separate binary_sensor
             }
             for prop, config in telescope_status.items():
@@ -39,41 +39,41 @@ async def async_setup_entry(hass, entry, async_add_entities):
                     
             caps = data.get("capabilities", {})
             if "ispulseguiding" in data:
-                entities.append(AlpacaTelescopeBinarySensor(coordinator, device, "ispulseguiding", {"name": "Pulse Guiding", "icon": "mdi:crosshairs"}))
+                entities.append(AlpacaTelescopeBinarySensor(coordinator, device, "ispulseguiding", {}))
 
         elif device["DeviceType"].lower() == "rotator":
             dev_key = f"rotator_{device['DeviceNumber']}"
             data = coordinator.data.get(dev_key, {})
             if "ismoving" in data:
-                entities.append(AlpacaRotatorBinarySensor(coordinator, device, "ismoving", {"name": "Is Moving", "icon": "mdi:cursor-move"}))
+                entities.append(AlpacaRotatorBinarySensor(coordinator, device, "ismoving", {}))
 
         elif device["DeviceType"].lower() == "camera":
             dev_key = f"camera_{device['DeviceNumber']}"
             data = coordinator.data.get(dev_key, {})
             if "imageready" in data:
-                entities.append(AlpacaCameraBinarySensor(coordinator, device, "imageready", {"name": "Image Ready", "icon": "mdi:camera-burst"}))
+                entities.append(AlpacaCameraBinarySensor(coordinator, device, "imageready", {}))
             if "ispulseguiding" in data:
-                entities.append(AlpacaCameraBinarySensor(coordinator, device, "ispulseguiding", {"name": "Pulse Guiding", "icon": "mdi:crosshairs-gps"}))
+                entities.append(AlpacaCameraBinarySensor(coordinator, device, "ispulseguiding", {}))
 
         elif device["DeviceType"].lower() == "focuser":
             dev_key = f"focuser_{device['DeviceNumber']}"
             data = coordinator.data.get(dev_key, {})
             if "ismoving" in data:
-                entities.append(AlpacaFocuserBinarySensor(coordinator, device, "ismoving", {"name": "Moving", "icon": "mdi:motion-play"}))
+                entities.append(AlpacaFocuserBinarySensor(coordinator, device, "ismoving", {}))
 
         elif device["DeviceType"].lower() == "dome":
             dev_key = f"dome_{device['DeviceNumber']}"
             data = coordinator.data.get(dev_key, {})
             dome_status = {
-                "athome": {"name": "At Home", "icon": "mdi:home"},
-                "atpark": {"name": "Parked", "icon": "mdi:parking"},
+                "athome": {},
+                "atpark": {},
             }
             for prop, config in dome_status.items():
                 if prop in data:
                     entities.append(AlpacaDomeBinarySensor(coordinator, device, prop, config))
                     
             if "slewing" in data:
-                entities.append(AlpacaDomeMovingBinarySensor(coordinator, device, "slewing", {"name": "Moving", "icon": "mdi:motion-play"}))
+                entities.append(AlpacaDomeMovingBinarySensor(coordinator, device, "slewing", {}))
 
     if entities:
         async_add_entities(entities)
@@ -85,7 +85,6 @@ class AlpacaSafetyMonitor(AlpacaEntity, BinarySensorEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Safety"
         self._attr_unique_id = f"{super().unique_id}_issafe"
         self._attr_device_class = BinarySensorDeviceClass.SAFETY
 
@@ -116,7 +115,7 @@ class AlpacaSwitchBinarySensor(AlpacaEntity, BinarySensorEntity):
         self.switch_id = switch_id
         
         name = self.coordinator.data.get(self.dev_key, {}).get(f"name_{switch_id}", f"Switch {switch_id}")
-        self._attr_name = f"{self._device_name} {name}"
+        self._attr_name = name  # the device's own name of the channel
         self._attr_unique_id = f"{super().unique_id}_{switch_id}_binary"
 
     @property
@@ -138,9 +137,7 @@ class AlpacaTelescopeBinarySensor(AlpacaEntity, BinarySensorEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self.prop = prop
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{prop}"
-        self._attr_icon = config["icon"]
 
     @property
     def is_on(self):
@@ -160,9 +157,7 @@ class AlpacaCameraBinarySensor(AlpacaEntity, BinarySensorEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self.prop = prop
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{prop}"
-        self._attr_icon = config["icon"]
 
     @property
     def is_on(self) -> bool:
@@ -181,9 +176,7 @@ class AlpacaRotatorBinarySensor(AlpacaEntity, BinarySensorEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self.prop = prop
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{prop}"
-        self._attr_icon = config["icon"]
         self._attr_device_class = BinarySensorDeviceClass.MOVING
 
     @property
@@ -204,9 +197,7 @@ class AlpacaFocuserBinarySensor(AlpacaEntity, BinarySensorEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self.prop = prop
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{prop}"
-        self._attr_icon = config["icon"]
         self._attr_device_class = BinarySensorDeviceClass.MOVING
 
     @property
@@ -227,9 +218,7 @@ class AlpacaDomeBinarySensor(AlpacaEntity, BinarySensorEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self.prop = prop
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{prop}"
-        self._attr_icon = config["icon"]
 
     @property
     def is_on(self):

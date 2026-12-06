@@ -78,7 +78,7 @@ def test_dome_target_survives_a_poll():
     run(coordinator.async_refresh())
 
     assert number.native_value == 180.0
-    run(button_mod.AlpacaDomeSlewAction(coordinator, dev, "azimuth", "Slew Target Azimuth", "x").async_press())
+    run(button_mod.AlpacaDomeSlewAction(coordinator, dev, "azimuth").async_press())
     assert alpaca.last_put("slewtoazimuth")["Azimuth"] == "180.0"
 
 

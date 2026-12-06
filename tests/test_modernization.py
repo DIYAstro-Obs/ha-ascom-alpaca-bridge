@@ -131,3 +131,58 @@ def test_nothing_keeps_entry_data_in_hass_data():
     for path in COMPONENT.glob("*.py"):
         text = path.read_text(encoding="utf-8")
         assert "hass.data[DOMAIN]" not in text and "hass.data.get(DOMAIN" not in text, path.name
+
+
+# ---- names relative to the device, from the translations -----------------------------------------------------
+def _all_entities():
+    from test_platforms import DEVICE_TYPES, _alpaca
+
+    coordinator = make_coordinator(_alpaca(), [device(t) for t in DEVICE_TYPES])
+    run(coordinator.async_refresh())
+    entry = loaded_entry(coordinator, "e")
+    for platform in PLATFORM_NAMES:
+        module = importlib.import_module(f"ascom_alpaca_bridge.{platform}")
+        added = []
+        run(module.async_setup_entry(coordinator.hass, entry, lambda items: added.extend(items)))
+        for entity in added:
+            yield platform, entity
+
+
+def test_every_entity_has_a_translated_name_or_its_own():
+    entities = strings()["entity"]
+    seen = set()
+    for platform, entity in _all_entities():
+        seen.add(type(entity).__name__)
+        assert entity._attr_has_entity_name is True
+        key = entity.translation_key
+        if key is None:
+            assert hasattr(entity, "_attr_name"), type(entity).__name__
+        else:
+            assert re.fullmatch(r"[a-z0-9_]+", key), key
+            assert key in entities[platform], (platform, key)
+    assert {"AlpacaCamera", "AlpacaCover", "AlpacaSwitch", "AlpacaSafetyMonitor"} <= seen
+
+
+def test_the_main_entities_have_the_device_name_and_channels_their_own():
+    names = {type(entity).__name__: entity._attr_name for _, entity in _all_entities() if hasattr(entity, "_attr_name")}
+    assert names["AlpacaCamera"] is None and names["AlpacaCover"] is None
+    channel_names = [entity._attr_name for _, entity in _all_entities() if type(entity).__name__ == "AlpacaSwitch"]
+    assert channel_names and all(not name.startswith("Switch 0 ") for name in channel_names)
+
+
+def test_names_and_icons_are_not_set_in_the_code():
+    allowed = re.compile(r"self\._attr_name = (None|name)\b")
+    for path in COMPONENT.glob("*.py"):
+        if path.name == "base.py":
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            assert "_attr_icon" not in line, (path.name, line)
+            if "self._attr_name =" in line:
+                assert allowed.search(line), (path.name, line)
+
+
+def test_every_icon_belongs_to_a_translated_entity():
+    icons = json.loads((COMPONENT / "icons.json").read_text(encoding="utf-8"))["entity"]
+    entities = strings()["entity"]
+    for platform, keys in icons.items():
+        assert set(keys) <= set(entities[platform]), platform

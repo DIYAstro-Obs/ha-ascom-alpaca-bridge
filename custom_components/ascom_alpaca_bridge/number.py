@@ -34,29 +34,29 @@ async def async_setup_entry(hass, entry, async_add_entities):
             # Target coordinate inputs for GoTo
             if caps.get("canslewasync"):
                 targets_eq = [
-                    {"key": "target_ra", "name": "Target RA", "min": 0.0, "max": 24.0, "step": 0.001, "unit": "h", "icon": "mdi:axis-x-rotate-clockwise"},
-                    {"key": "target_dec", "name": "Target Dec", "min": -90.0, "max": 90.0, "step": 0.001, "unit": "°", "icon": "mdi:axis-y-rotate-clockwise"},
+                    {"key": "target_ra", "min": 0.0, "max": 24.0, "step": 0.001, "unit": "h"},
+                    {"key": "target_dec", "min": -90.0, "max": 90.0, "step": 0.001, "unit": "°"},
                 ]
                 for t in targets_eq:
                     entities.append(AlpacaTelescopeTargetNumber(coordinator, device, t))
                     
             if caps.get("canslewaltazasync"):
                 targets_az = [
-                    {"key": "target_alt", "name": "Target Alt", "min": 0.0, "max": 90.0, "step": 0.01, "unit": "°", "icon": "mdi:angle-acute"},
-                    {"key": "target_az", "name": "Target Az", "min": 0.0, "max": 360.0, "step": 0.01, "unit": "°", "icon": "mdi:compass"},
+                    {"key": "target_alt", "min": 0.0, "max": 90.0, "step": 0.01, "unit": "°"},
+                    {"key": "target_az", "min": 0.0, "max": 360.0, "step": 0.01, "unit": "°"},
                 ]
                 for t in targets_az:
                     entities.append(AlpacaTelescopeTargetNumber(coordinator, device, t))
 
             # Editable properties
             telescope_props = [
-                {"prop": "aperturearea", "name": "Aperture Area", "min": 0.0, "max": 100.0, "step": 0.01, "unit": "m²", "icon": "mdi:circle-outline"},
-                {"prop": "aperturediameter", "name": "Aperture Diameter", "min": 0.0, "max": 10.0, "step": 0.001, "unit": "m", "icon": "mdi:diameter-outline"},
-                {"prop": "focallength", "name": "Focal Length", "min": 0.0, "max": 10.0, "step": 0.001, "unit": "m", "icon": "mdi:arrow-expand-horizontal"},
-                {"prop": "sitelatitude", "name": "Site Latitude", "min": -90.0, "max": 90.0, "step": 0.0001, "unit": "°", "icon": "mdi:latitude"},
-                {"prop": "sitelongitude", "name": "Site Longitude", "min": -180.0, "max": 180.0, "step": 0.0001, "unit": "°", "icon": "mdi:longitude"},
-                {"prop": "siteelevation", "name": "Site Elevation", "min": -500.0, "max": 10000.0, "step": 1.0, "unit": "m", "icon": "mdi:elevation-rise"},
-                {"prop": "slewsettletime", "name": "Slew Settle Time", "min": 0, "max": 120, "step": 1, "unit": "s", "icon": "mdi:timer-sand"},
+                {"prop": "aperturearea", "min": 0.0, "max": 100.0, "step": 0.01, "unit": "m²"},
+                {"prop": "aperturediameter", "min": 0.0, "max": 10.0, "step": 0.001, "unit": "m"},
+                {"prop": "focallength", "min": 0.0, "max": 10.0, "step": 0.001, "unit": "m"},
+                {"prop": "sitelatitude", "min": -90.0, "max": 90.0, "step": 0.0001, "unit": "°"},
+                {"prop": "sitelongitude", "min": -180.0, "max": 180.0, "step": 0.0001, "unit": "°"},
+                {"prop": "siteelevation", "min": -500.0, "max": 10000.0, "step": 1.0, "unit": "m"},
+                {"prop": "slewsettletime", "min": 0, "max": 120, "step": 1, "unit": "s"},
             ]
             
             for p in telescope_props:
@@ -65,18 +65,18 @@ async def async_setup_entry(hass, entry, async_add_entities):
                     
             if caps.get("cansetdeclinationrate") and "declinationrate" in data:
                 entities.append(AlpacaTelescopePropertyNumber(coordinator, device, 
-                    {"prop": "declinationrate", "name": "Declination Rate", "min": -10.0, "max": 10.0, "step": 0.00001, "unit": "arcsec/s", "icon": "mdi:delta"}))
+                    {"prop": "declinationrate", "min": -10.0, "max": 10.0, "step": 0.00001, "unit": "arcsec/s"}))
             if caps.get("cansetrightascensionrate")and "rightascensionrate" in data:
                 entities.append(AlpacaTelescopePropertyNumber(coordinator, device, 
-                    {"prop": "rightascensionrate", "name": "RA Rate", "min": -10.0, "max": 10.0, "step": 0.00001, "unit": "s/s", "icon": "mdi:delta"}))
+                    {"prop": "rightascensionrate", "min": -10.0, "max": 10.0, "step": 0.00001, "unit": "s/s"}))
                     
             if caps.get("cansetguiderates"):
                 if "guideratedeclination" in data:
                     entities.append(AlpacaTelescopePropertyNumber(coordinator, device, 
-                        {"prop": "guideratedeclination", "name": "Guide Rate Dec", "min": 0.0, "max": 5.0, "step": 0.00001, "unit": "°/s", "icon": "mdi:speedometer"}))
+                        {"prop": "guideratedeclination", "min": 0.0, "max": 5.0, "step": 0.00001, "unit": "°/s"}))
                 if "guideraterightascension" in data:
                     entities.append(AlpacaTelescopePropertyNumber(coordinator, device, 
-                        {"prop": "guideraterightascension", "name": "Guide Rate RA", "min": 0.0, "max": 5.0, "step": 0.00001, "unit": "°/s", "icon": "mdi:speedometer"}))
+                        {"prop": "guideraterightascension", "min": 0.0, "max": 5.0, "step": 0.00001, "unit": "°/s"}))
         elif dev_type == "rotator":
             dev_key = f"rotator_{device['DeviceNumber']}"
             data = coordinator.data.get(dev_key, {})
@@ -86,12 +86,12 @@ async def async_setup_entry(hass, entry, async_add_entities):
                 # Relative move and sync inputs
                 entities.append(AlpacaRotatorVirtualNumber(
                     coordinator, device, "move_relative",
-                    {"name": "Move (Relative)", "min": -360.0, "max": 360.0, "step": 0.1, "unit": "°", "icon": "mdi:rotate-right"},
+                    {"min": -360.0, "max": 360.0, "step": 0.1, "unit": "°"},
                     default=0.0
                 ))
                 entities.append(AlpacaRotatorVirtualNumber(
                     coordinator, device, "sync_position",
-                    {"name": "Sync Position", "min": 0.0, "max": 360.0, "step": 0.1, "unit": "°", "icon": "mdi:sync"},
+                    {"min": 0.0, "max": 360.0, "step": 0.1, "unit": "°"},
                     default=0.0
                 ))
         elif dev_type == "focuser":
@@ -105,24 +105,24 @@ async def async_setup_entry(hass, entry, async_add_entities):
             data = coordinator.data.get(dev_key, {})
             caps = data.get("capabilities", {})
             if caps.get("cansetaltitude") and "altitude" in data:
-                entities.append(AlpacaDomeTargetNumber(coordinator, device, "altitude", {"name": "Target Altitude", "min": 0.0, "max": 90.0, "icon": "mdi:angle-acute"}))
+                entities.append(AlpacaDomeTargetNumber(coordinator, device, "altitude", {"min": 0.0, "max": 90.0}))
             if caps.get("cansetazimuth") and "azimuth" in data:
-                entities.append(AlpacaDomeTargetNumber(coordinator, device, "azimuth", {"name": "Target Azimuth", "min": 0.0, "max": 360.0, "icon": "mdi:compass"}))
+                entities.append(AlpacaDomeTargetNumber(coordinator, device, "azimuth", {"min": 0.0, "max": 360.0}))
         elif dev_type == "camera":
             dev_key = f"camera_{device['DeviceNumber']}"
             data = coordinator.data.get(dev_key, {})
             caps = data.get("capabilities", {})
 
             camera_numbers = {
-                "binx": {"name": "Bin X", "icon": "mdi:arrow-collapse-horizontal", "min": 1, "max": getattr(caps, "get", lambda k: 4)("maxbinx") or 4},
-                "biny": {"name": "Bin Y", "icon": "mdi:arrow-collapse-vertical", "min": 1, "max": getattr(caps, "get", lambda k: 4)("maxbiny") or 4},
-                "gain": {"name": "Gain", "icon": "mdi:brightness-5", "min": getattr(caps, "get", lambda k: 0)("gainmin") or 0, "max": getattr(caps, "get", lambda k: 100)("gainmax") or 100},
-                "offset": {"name": "Offset", "icon": "mdi:brightness-7", "min": getattr(caps, "get", lambda k: 0)("offsetmin") or 0, "max": getattr(caps, "get", lambda k: 100)("offsetmax") or 100},
-                "setccdtemperature": {"name": "Target CCD Temp", "icon": "mdi:thermometer-minus", "min": -50, "max": 50},
-                "numx": {"name": "Width (NumX)", "icon": "mdi:arrow-expand-horizontal", "min": 1, "max": caps.get("cameraxsize") or 10000},
-                "numy": {"name": "Height (NumY)", "icon": "mdi:arrow-expand-vertical", "min": 1, "max": caps.get("cameraysize") or 10000},
-                "startx": {"name": "Start X", "icon": "mdi:arrow-right-bold", "min": 0, "max": caps.get("cameraxsize") or 10000},
-                "starty": {"name": "Start Y", "icon": "mdi:arrow-down-bold", "min": 0, "max": caps.get("cameraysize") or 10000},
+                "binx": {"min": 1, "max": getattr(caps, "get", lambda k: 4)("maxbinx") or 4},
+                "biny": {"min": 1, "max": getattr(caps, "get", lambda k: 4)("maxbiny") or 4},
+                "gain": {"min": getattr(caps, "get", lambda k: 0)("gainmin") or 0, "max": getattr(caps, "get", lambda k: 100)("gainmax") or 100},
+                "offset": {"min": getattr(caps, "get", lambda k: 0)("offsetmin") or 0, "max": getattr(caps, "get", lambda k: 100)("offsetmax") or 100},
+                "setccdtemperature": {"min": -50, "max": 50},
+                "numx": {"min": 1, "max": caps.get("cameraxsize") or 10000},
+                "numy": {"min": 1, "max": caps.get("cameraysize") or 10000},
+                "startx": {"min": 0, "max": caps.get("cameraxsize") or 10000},
+                "starty": {"min": 0, "max": caps.get("cameraysize") or 10000},
             }
 
             if not caps.get("cansetccdtemperature", False):
@@ -143,7 +143,6 @@ class AlpacaCalibratorNumber(AlpacaEntity, NumberEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Brightness"
         self._attr_unique_id = f"{super().unique_id}_calibrator_bright"
         self._attr_mode = NumberMode.SLIDER
 
@@ -190,7 +189,7 @@ class AlpacaSwitchNumber(AlpacaEntity, NumberEntity):
         self.switch_id = switch_id
         
         name = self.coordinator.data.get(self.dev_key, {}).get(f"name_{switch_id}", f"Switch {switch_id}")
-        self._attr_name = f"{self._device_name} {name}"
+        self._attr_name = name  # the device's own name of the channel
         self._attr_unique_id = f"{super().unique_id}_{switch_id}_analog"
         self._attr_mode = NumberMode.SLIDER
 
@@ -237,9 +236,7 @@ class AlpacaTelescopeTargetNumber(AlpacaEntity, NumberEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self._target_key = config["key"]
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{config['key']}"
-        self._attr_icon = config["icon"]
         self._attr_native_min_value = config["min"]
         self._attr_native_max_value = config["max"]
         self._attr_native_step = config["step"]
@@ -264,9 +261,7 @@ class AlpacaTelescopePropertyNumber(AlpacaEntity, NumberEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self.prop = config["prop"]
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{self.prop}_input"
-        self._attr_icon = config["icon"]
         self._attr_native_min_value = config["min"]
         self._attr_native_max_value = config["max"]
         self._attr_native_step = config["step"]
@@ -298,9 +293,7 @@ class AlpacaCameraPropertyNumber(AlpacaEntity, NumberEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self.prop = prop
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{prop}"
-        self._attr_icon = config["icon"]
         self._attr_mode = NumberMode.BOX
         
         self._fallback_min = config.get("min", 0)
@@ -370,9 +363,7 @@ class AlpacaRotatorTargetNumber(AlpacaEntity, NumberEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Target Angle"
         self._attr_unique_id = f"{super().unique_id}_target_angle"
-        self._attr_icon = "mdi:rotate-right-variant"
         self._attr_native_min_value = 0.0
         self._attr_native_max_value = 360.0
         
@@ -411,9 +402,7 @@ class AlpacaRotatorVirtualNumber(AlpacaEntity, NumberEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self._key = key
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_{key}"
-        self._attr_icon = config["icon"]
         self._attr_native_min_value = config["min"]
         self._attr_native_max_value = config["max"]
         self._attr_native_step = config.get("step", 1.0)
@@ -444,10 +433,8 @@ class AlpacaFocuserTargetNumber(AlpacaEntity, NumberEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Target Position"
         self._attr_unique_id = f"{super().unique_id}_targetposition"
         self._attr_mode = NumberMode.BOX
-        self._attr_icon = "mdi:bullseye-arrow"
 
     @property
     def native_value(self):
@@ -489,10 +476,8 @@ class AlpacaDomeTargetNumber(AlpacaEntity, NumberEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self.prop = prop
-        self._attr_name = f"{self._device_name} {config['name']}"
         self._attr_unique_id = f"{super().unique_id}_target_{prop}"
         self._attr_mode = NumberMode.BOX
-        self._attr_icon = config["icon"]
         self._attr_native_min_value = config["min"]
         self._attr_native_max_value = config["max"]
         self._attr_native_step = 0.1
@@ -521,9 +506,7 @@ class AlpacaCameraExposureNumber(AlpacaEntity, NumberEntity):
         """Initialize."""
         super().__init__(coordinator, device)
         self.prop = "target_exposure"
-        self._attr_name = f"{self._device_name} Target Exposure Duration"
         self._attr_unique_id = f"{super().unique_id}_target_exposure"
-        self._attr_icon = "mdi:timer"
         self._attr_mode = NumberMode.BOX
         self._attr_native_unit_of_measurement = "s"
 

@@ -33,7 +33,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             if caps.get("cansettracking"):
                 entities.append(AlpacaTelescopeTrackingSwitch(coordinator, device))
             if "doesrefraction" in data:
-                entities.append(AlpacaTelescopePropertySwitch(coordinator, device, "doesrefraction", "Does Refraction", "mdi:theme-light-dark"))
+                entities.append(AlpacaTelescopePropertySwitch(coordinator, device, "doesrefraction"))
         elif dev_type == "camera":
             dev_key = f"camera_{device['DeviceNumber']}"
             data = coordinator.data.get(dev_key, {})
@@ -41,9 +41,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
             
             entities.append(AlpacaCameraLightSwitch(coordinator, device))
             if "cooleron" in data:
-                entities.append(AlpacaCameraPropertySwitch(coordinator, device, "cooleron", "Cooler", "mdi:snowflake"))
+                entities.append(AlpacaCameraPropertySwitch(coordinator, device, "cooleron"))
             if "fastreadout" in data and caps.get("canfastreadout", False):
-                entities.append(AlpacaCameraPropertySwitch(coordinator, device, "fastreadout", "Fast Readout", "mdi:speedometer"))
+                entities.append(AlpacaCameraPropertySwitch(coordinator, device, "fastreadout"))
         elif dev_type == "rotator":
             dev_key = f"rotator_{device['DeviceNumber']}"
             data = coordinator.data.get(dev_key, {})
@@ -73,7 +73,6 @@ class AlpacaCalibratorSwitch(AlpacaEntity, SwitchEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Calibrator"
         self._attr_unique_id = f"{super().unique_id}_calibrator_power"
 
     @property
@@ -128,7 +127,7 @@ class AlpacaSwitch(AlpacaEntity, SwitchEntity):
         self.switch_id = switch_id
         
         name = self.coordinator.data.get(self.dev_key, {}).get(f"name_{switch_id}", f"Switch {switch_id}")
-        self._attr_name = f"{self._device_name} {name}"
+        self._attr_name = name  # the device's own name of the channel
         self._attr_unique_id = f"{super().unique_id}_{switch_id}"
 
     @property
@@ -167,9 +166,7 @@ class AlpacaTelescopeTrackingSwitch(AlpacaEntity, SwitchEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Tracking"
         self._attr_unique_id = f"{super().unique_id}_tracking"
-        self._attr_icon = "mdi:crosshairs-gps"
 
     @property
     def is_on(self):
@@ -200,13 +197,11 @@ class AlpacaTelescopeTrackingSwitch(AlpacaEntity, SwitchEntity):
 class AlpacaTelescopePropertySwitch(AlpacaEntity, SwitchEntity):
     """Switch for writable telescope boolean properties."""
 
-    def __init__(self, coordinator, device, prop, name, icon):
+    def __init__(self, coordinator, device, prop):
         """Initialize."""
         super().__init__(coordinator, device)
         self.prop = prop
-        self._attr_name = f"{self._device_name} {name}"
         self._attr_unique_id = f"{super().unique_id}_{prop}_switch"
-        self._attr_icon = icon
 
     @property
     def is_on(self):
@@ -254,13 +249,11 @@ class AlpacaTelescopePropertySwitch(AlpacaEntity, SwitchEntity):
 class AlpacaCameraPropertySwitch(AlpacaEntity, SwitchEntity):
     """Switch for writable camera boolean properties."""
 
-    def __init__(self, coordinator, device, prop, name, icon):
+    def __init__(self, coordinator, device, prop):
         """Initialize."""
         super().__init__(coordinator, device)
         self.prop = prop
-        self._attr_name = f"{self._device_name} {name}"
         self._attr_unique_id = f"{super().unique_id}_{prop}"
-        self._attr_icon = icon
 
     @property
     def is_on(self) -> bool:
@@ -303,9 +296,7 @@ class AlpacaCameraLightSwitch(AlpacaEntity, SwitchEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Light Frame"
         self._attr_unique_id = f"{super().unique_id}_exposure_light"
-        self._attr_icon = "mdi:white-balance-sunny"
 
     @property
     def is_on(self) -> bool:
@@ -326,9 +317,7 @@ class AlpacaRotatorReverseSwitch(AlpacaEntity, SwitchEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Reverse"
         self._attr_unique_id = f"{super().unique_id}_reverse"
-        self._attr_icon = "mdi:swap-horizontal"
 
     @property
     def is_on(self):
@@ -367,9 +356,7 @@ class AlpacaFocuserTempCompSwitch(AlpacaEntity, SwitchEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Temp Comp"
         self._attr_unique_id = f"{super().unique_id}_tempcomp"
-        self._attr_icon = "mdi:thermometer-auto"
 
     @property
     def is_on(self):
@@ -408,9 +395,7 @@ class AlpacaDomeSlavedSwitch(AlpacaEntity, SwitchEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Slaved"
         self._attr_unique_id = f"{super().unique_id}_slaved"
-        self._attr_icon = "mdi:link-variant"
 
     @property
     def is_on(self):

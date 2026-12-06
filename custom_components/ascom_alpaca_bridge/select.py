@@ -62,9 +62,7 @@ class AlpacaTelescopeTrackingRateSelect(AlpacaEntity, SelectEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Tracking Rate"
         self._attr_unique_id = f"{super().unique_id}_trackingrate"
-        self._attr_icon = "mdi:speedometer"
         self._attr_options = list(TRACKING_RATES.values())
 
     @property
@@ -101,9 +99,7 @@ class AlpacaFilterWheelSelect(AlpacaEntity, SelectEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Filter"
         self._attr_unique_id = f"{super().unique_id}_filter"
-        self._attr_icon = "mdi:camera-iris"
 
     @property
     def options(self) -> list[str]:
@@ -157,9 +153,7 @@ class AlpacaCameraReadoutModeSelect(AlpacaEntity, SelectEntity):
     def __init__(self, coordinator, device):
         """Initialize."""
         super().__init__(coordinator, device)
-        self._attr_name = f"{self._device_name} Readout Mode"
         self._attr_unique_id = f"{super().unique_id}_readoutmode"
-        self._attr_icon = "mdi:camera-control"
 
     @property
     def options(self) -> list[str]:

@@ -89,7 +89,7 @@ class AlpacaCamera(AlpacaEntity, Camera):
         """Initialize."""
         super().__init__(coordinator, device)
         Camera.__init__(self)
-        self._attr_name = f"Alpaca Camera {self.dev_num}"
+        self._attr_name = None  # the main entity of the device: it has the device's name
         self._attr_unique_id = f"{super().unique_id}_camera"
         self._attr_is_streaming = False
 

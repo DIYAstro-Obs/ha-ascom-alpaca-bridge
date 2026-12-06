@@ -62,7 +62,7 @@ The address and the device list can be changed later with **Reconfigure** on the
 
 Since December 2026 the sky brightness of ObservingConditions reports in `lx` (before: `lux`) with the device class "illuminance", and the rain rate has the device class "precipitation intensity". If Home Assistant already has long-term statistics of the sky brightness, it reports the changed unit once under **Settings** -> **Repairs**.
 
-The user interface is English only; the project does not provide translations.
+The user interface is English only; the project does not provide translations. Entity names are relative to the device: Home Assistant shows the device name in front of them, and they follow when you rename the device. The camera and the cover of a dome or flat panel carry the name of their device.
 
 <!-- ha-marketplace:exclude-start -->
 ## Development Deployment

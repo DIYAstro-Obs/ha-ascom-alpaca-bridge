@@ -34,9 +34,11 @@ simulators (URL and token from `deployconf.secrets`). Run them only when asked t
 
 ## Deviations from the guidelines
 
-- Entities set `_attr_name` from the device name instead of `has_entity_name` + `translation_key`.
+- The translation key is not set per entity: `AlpacaEntity.translation_key` builds it from the unique ID
+  (`<device type>_<suffix>`, e.g. `camera_ccdtemperature`). A new entity needs its name in `strings.json` /
+  `translations/en.json` and its icon in `icons.json` under that key (`tests/test_modernization.py` checks it).
+  Only the channels of an Alpaca Switch keep the device's own name (`_attr_name`).
 
 ## Open modernization
 
 - [ ] GitHub releases (none yet; the author publishes them). Needed before any Marketplace distribution.
-- [ ] Entity names via `has_entity_name` + `translation_key` (changes entity IDs: plan with the author first).

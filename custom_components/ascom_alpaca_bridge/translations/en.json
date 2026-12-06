@@ -82,5 +82,430 @@
         "command_failed": {
             "message": "{device_type} {device_number}: {command} failed: {message} (Alpaca error {error_number})"
         }
+    },
+    "entity": {
+        "binary_sensor": {
+            "camera_imageready": {
+                "name": "Image Ready"
+            },
+            "camera_ispulseguiding": {
+                "name": "Pulse Guiding"
+            },
+            "dome_athome": {
+                "name": "At Home"
+            },
+            "dome_atpark": {
+                "name": "Parked"
+            },
+            "dome_slewing": {
+                "name": "Moving"
+            },
+            "focuser_ismoving": {
+                "name": "Moving"
+            },
+            "rotator_ismoving": {
+                "name": "Is Moving"
+            },
+            "safetymonitor_issafe": {
+                "name": "Safety"
+            },
+            "telescope_athome": {
+                "name": "At Home"
+            },
+            "telescope_atpark": {
+                "name": "Parked"
+            },
+            "telescope_ispulseguiding": {
+                "name": "Pulse Guiding"
+            },
+            "telescope_slewing": {
+                "name": "Slewing"
+            }
+        },
+        "button": {
+            "camera_abortexposure": {
+                "name": "Abort Exposure"
+            },
+            "camera_apply_camera_settings": {
+                "name": "Apply Camera Settings"
+            },
+            "camera_startexposure": {
+                "name": "Start Exposure"
+            },
+            "camera_stopexposure": {
+                "name": "Stop Exposure"
+            },
+            "covercalibrator_set_brightness": {
+                "name": "Set Brightness"
+            },
+            "dome_findhome": {
+                "name": "Find Home"
+            },
+            "dome_park": {
+                "name": "Park"
+            },
+            "dome_setpark": {
+                "name": "Set Park"
+            },
+            "dome_slew_altitude": {
+                "name": "Slew Target Altitude"
+            },
+            "dome_slew_azimuth": {
+                "name": "Slew Target Azimuth"
+            },
+            "filterwheel_apply_filter": {
+                "name": "Move to Target Filter"
+            },
+            "focuser_halt": {
+                "name": "Halt"
+            },
+            "focuser_move_target": {
+                "name": "Move to Target"
+            },
+            "rotator_halt": {
+                "name": "Halt"
+            },
+            "rotator_move_abs_btn": {
+                "name": "Move to Target Angle"
+            },
+            "rotator_move_relative_btn": {
+                "name": "Move (Relative)"
+            },
+            "rotator_sync_btn": {
+                "name": "Sync"
+            },
+            "telescope_abortslew": {
+                "name": "Abort Slew"
+            },
+            "telescope_apply_telescope_settings": {
+                "name": "Apply Telescope Settings"
+            },
+            "telescope_findhome": {
+                "name": "Find Home"
+            },
+            "telescope_flippier": {
+                "name": "Flip Pier"
+            },
+            "telescope_park": {
+                "name": "Park"
+            },
+            "telescope_slewtoaltazasync": {
+                "name": "Slew to Alt/Az"
+            },
+            "telescope_slewtocoordinatesasync": {
+                "name": "Slew to RA/Dec"
+            },
+            "telescope_unpark": {
+                "name": "Unpark"
+            }
+        },
+        "number": {
+            "camera_binx": {
+                "name": "Bin X"
+            },
+            "camera_biny": {
+                "name": "Bin Y"
+            },
+            "camera_gain": {
+                "name": "Gain"
+            },
+            "camera_numx": {
+                "name": "Width (NumX)"
+            },
+            "camera_numy": {
+                "name": "Height (NumY)"
+            },
+            "camera_offset": {
+                "name": "Offset"
+            },
+            "camera_setccdtemperature": {
+                "name": "Target CCD Temp"
+            },
+            "camera_startx": {
+                "name": "Start X"
+            },
+            "camera_starty": {
+                "name": "Start Y"
+            },
+            "camera_target_exposure": {
+                "name": "Target Exposure Duration"
+            },
+            "covercalibrator_calibrator_bright": {
+                "name": "Brightness"
+            },
+            "dome_target_altitude": {
+                "name": "Target Altitude"
+            },
+            "dome_target_azimuth": {
+                "name": "Target Azimuth"
+            },
+            "focuser_targetposition": {
+                "name": "Target Position"
+            },
+            "rotator_move_relative": {
+                "name": "Move (Relative)"
+            },
+            "rotator_sync_position": {
+                "name": "Sync Position"
+            },
+            "rotator_target_angle": {
+                "name": "Target Angle"
+            },
+            "telescope_aperturearea_input": {
+                "name": "Aperture Area"
+            },
+            "telescope_aperturediameter_input": {
+                "name": "Aperture Diameter"
+            },
+            "telescope_declinationrate_input": {
+                "name": "Declination Rate"
+            },
+            "telescope_focallength_input": {
+                "name": "Focal Length"
+            },
+            "telescope_guideratedeclination_input": {
+                "name": "Guide Rate Dec"
+            },
+            "telescope_guideraterightascension_input": {
+                "name": "Guide Rate RA"
+            },
+            "telescope_rightascensionrate_input": {
+                "name": "RA Rate"
+            },
+            "telescope_siteelevation_input": {
+                "name": "Site Elevation"
+            },
+            "telescope_sitelatitude_input": {
+                "name": "Site Latitude"
+            },
+            "telescope_sitelongitude_input": {
+                "name": "Site Longitude"
+            },
+            "telescope_slewsettletime_input": {
+                "name": "Slew Settle Time"
+            },
+            "telescope_target_alt": {
+                "name": "Target Alt"
+            },
+            "telescope_target_az": {
+                "name": "Target Az"
+            },
+            "telescope_target_dec": {
+                "name": "Target Dec"
+            },
+            "telescope_target_ra": {
+                "name": "Target RA"
+            }
+        },
+        "select": {
+            "camera_readoutmode": {
+                "name": "Readout Mode"
+            },
+            "filterwheel_filter": {
+                "name": "Filter"
+            },
+            "telescope_trackingrate": {
+                "name": "Tracking Rate"
+            }
+        },
+        "sensor": {
+            "camera_camerastate": {
+                "name": "Camera State"
+            },
+            "camera_ccdtemperature": {
+                "name": "CCD Temperature"
+            },
+            "camera_coolerpower": {
+                "name": "Cooler Power"
+            },
+            "camera_electronsperadu": {
+                "name": "Electrons per ADU"
+            },
+            "camera_fullwellcapacity": {
+                "name": "Full Well Capacity"
+            },
+            "camera_heatsinktemperature": {
+                "name": "Heatsink Temperature"
+            },
+            "camera_maxadu": {
+                "name": "Max ADU"
+            },
+            "camera_percentcompleted": {
+                "name": "Exposure Progress"
+            },
+            "camera_pixelsizex": {
+                "name": "Pixel Size X"
+            },
+            "camera_pixelsizey": {
+                "name": "Pixel Size Y"
+            },
+            "dome_altitude": {
+                "name": "Altitude"
+            },
+            "dome_azimuth": {
+                "name": "Azimuth"
+            },
+            "filterwheel_filterwheel_name": {
+                "name": "Filter"
+            },
+            "filterwheel_filterwheel_offset": {
+                "name": "Focus Offset"
+            },
+            "focuser_maxincrement": {
+                "name": "Max Increment"
+            },
+            "focuser_maxstep": {
+                "name": "Max Step"
+            },
+            "focuser_position": {
+                "name": "Position"
+            },
+            "focuser_stepsize": {
+                "name": "Step Size"
+            },
+            "focuser_temperature": {
+                "name": "Temperature"
+            },
+            "observingconditions_cloudcover": {
+                "name": "Cloud Cover"
+            },
+            "observingconditions_dewpoint": {
+                "name": "Dew Point"
+            },
+            "observingconditions_humidity": {
+                "name": "Humidity"
+            },
+            "observingconditions_pressure": {
+                "name": "Pressure"
+            },
+            "observingconditions_rainrate": {
+                "name": "Rain Rate"
+            },
+            "observingconditions_skybrightness": {
+                "name": "Sky Brightness"
+            },
+            "observingconditions_skyquality": {
+                "name": "Sky Quality"
+            },
+            "observingconditions_skytemperature": {
+                "name": "Sky Temperature"
+            },
+            "observingconditions_starfwhm": {
+                "name": "Star FWHM"
+            },
+            "observingconditions_temperature": {
+                "name": "Temperature"
+            },
+            "observingconditions_winddirection": {
+                "name": "Wind Direction"
+            },
+            "observingconditions_windgust": {
+                "name": "Wind Gust"
+            },
+            "observingconditions_windspeed": {
+                "name": "Wind Speed"
+            },
+            "rotator_mechanicalposition": {
+                "name": "Mechanical Position"
+            },
+            "rotator_position": {
+                "name": "Position"
+            },
+            "rotator_stepsize": {
+                "name": "Step Size"
+            },
+            "rotator_targetposition": {
+                "name": "Target Position"
+            },
+            "telescope_alignmentmode": {
+                "name": "Alignment Mode"
+            },
+            "telescope_altitude": {
+                "name": "Altitude"
+            },
+            "telescope_aperturearea": {
+                "name": "Aperture Area"
+            },
+            "telescope_aperturediameter": {
+                "name": "Aperture Diameter"
+            },
+            "telescope_azimuth": {
+                "name": "Azimuth"
+            },
+            "telescope_declination": {
+                "name": "Declination"
+            },
+            "telescope_declinationrate": {
+                "name": "Declination Rate"
+            },
+            "telescope_equatorialsystem": {
+                "name": "Equatorial System"
+            },
+            "telescope_focallength": {
+                "name": "Focal Length"
+            },
+            "telescope_guideratedeclination": {
+                "name": "Guide Rate Dec"
+            },
+            "telescope_guideraterightascension": {
+                "name": "Guide Rate RA"
+            },
+            "telescope_rightascension": {
+                "name": "Right Ascension"
+            },
+            "telescope_rightascensionrate": {
+                "name": "RA Rate"
+            },
+            "telescope_sideofpier": {
+                "name": "Side of Pier"
+            },
+            "telescope_siderealtime": {
+                "name": "Sidereal Time"
+            },
+            "telescope_siteelevation": {
+                "name": "Site Elevation"
+            },
+            "telescope_sitelatitude": {
+                "name": "Site Latitude"
+            },
+            "telescope_sitelongitude": {
+                "name": "Site Longitude"
+            },
+            "telescope_slewsettletime": {
+                "name": "Slew Settle Time"
+            },
+            "telescope_utcdate": {
+                "name": "UTC Date"
+            }
+        },
+        "switch": {
+            "camera_cooleron": {
+                "name": "Cooler"
+            },
+            "camera_exposure_light": {
+                "name": "Light Frame"
+            },
+            "camera_fastreadout": {
+                "name": "Fast Readout"
+            },
+            "covercalibrator_calibrator_power": {
+                "name": "Calibrator"
+            },
+            "dome_slaved": {
+                "name": "Slaved"
+            },
+            "focuser_tempcomp": {
+                "name": "Temp Comp"
+            },
+            "rotator_reverse": {
+                "name": "Reverse"
+            },
+            "telescope_doesrefraction_switch": {
+                "name": "Does Refraction"
+            },
+            "telescope_tracking": {
+                "name": "Tracking"
+            }
+        }
     }
 }

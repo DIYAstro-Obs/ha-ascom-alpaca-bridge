@@ -1,0 +1,418 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "camera_imageready": {
+        "default": "mdi:camera-burst"
+      },
+      "camera_ispulseguiding": {
+        "default": "mdi:crosshairs-gps"
+      },
+      "dome_athome": {
+        "default": "mdi:home"
+      },
+      "dome_atpark": {
+        "default": "mdi:parking"
+      },
+      "dome_slewing": {
+        "default": "mdi:motion-play"
+      },
+      "focuser_ismoving": {
+        "default": "mdi:motion-play"
+      },
+      "rotator_ismoving": {
+        "default": "mdi:cursor-move"
+      },
+      "telescope_athome": {
+        "default": "mdi:home"
+      },
+      "telescope_atpark": {
+        "default": "mdi:parking"
+      },
+      "telescope_ispulseguiding": {
+        "default": "mdi:crosshairs"
+      },
+      "telescope_slewing": {
+        "default": "mdi:rotate-orbit"
+      }
+    },
+    "button": {
+      "camera_abortexposure": {
+        "default": "mdi:camera-off"
+      },
+      "camera_apply_camera_settings": {
+        "default": "mdi:content-save-cog"
+      },
+      "camera_startexposure": {
+        "default": "mdi:camera-iris"
+      },
+      "camera_stopexposure": {
+        "default": "mdi:stop-circle-outline"
+      },
+      "covercalibrator_set_brightness": {
+        "default": "mdi:brightness-6"
+      },
+      "dome_findhome": {
+        "default": "mdi:home-search"
+      },
+      "dome_park": {
+        "default": "mdi:parking"
+      },
+      "dome_setpark": {
+        "default": "mdi:map-marker"
+      },
+      "dome_slew_altitude": {
+        "default": "mdi:telescope"
+      },
+      "dome_slew_azimuth": {
+        "default": "mdi:telescope"
+      },
+      "filterwheel_apply_filter": {
+        "default": "mdi:camera-iris"
+      },
+      "focuser_halt": {
+        "default": "mdi:stop-circle"
+      },
+      "focuser_move_target": {
+        "default": "mdi:arrow-right-bold-circle-outline"
+      },
+      "rotator_halt": {
+        "default": "mdi:stop-circle"
+      },
+      "rotator_move_abs_btn": {
+        "default": "mdi:rotate-right-variant"
+      },
+      "rotator_move_relative_btn": {
+        "default": "mdi:rotate-right"
+      },
+      "rotator_sync_btn": {
+        "default": "mdi:sync"
+      },
+      "telescope_abortslew": {
+        "default": "mdi:stop-circle"
+      },
+      "telescope_apply_telescope_settings": {
+        "default": "mdi:content-save-cog"
+      },
+      "telescope_findhome": {
+        "default": "mdi:home-search"
+      },
+      "telescope_flippier": {
+        "default": "mdi:scale-balance"
+      },
+      "telescope_park": {
+        "default": "mdi:parking"
+      },
+      "telescope_slewtoaltazasync": {
+        "default": "mdi:compass-rose"
+      },
+      "telescope_slewtocoordinatesasync": {
+        "default": "mdi:telescope"
+      },
+      "telescope_unpark": {
+        "default": "mdi:car-brake-parking"
+      }
+    },
+    "number": {
+      "camera_binx": {
+        "default": "mdi:arrow-collapse-horizontal"
+      },
+      "camera_biny": {
+        "default": "mdi:arrow-collapse-vertical"
+      },
+      "camera_gain": {
+        "default": "mdi:brightness-5"
+      },
+      "camera_numx": {
+        "default": "mdi:arrow-expand-horizontal"
+      },
+      "camera_numy": {
+        "default": "mdi:arrow-expand-vertical"
+      },
+      "camera_offset": {
+        "default": "mdi:brightness-7"
+      },
+      "camera_setccdtemperature": {
+        "default": "mdi:thermometer-minus"
+      },
+      "camera_startx": {
+        "default": "mdi:arrow-right-bold"
+      },
+      "camera_starty": {
+        "default": "mdi:arrow-down-bold"
+      },
+      "camera_target_exposure": {
+        "default": "mdi:timer"
+      },
+      "dome_target_altitude": {
+        "default": "mdi:angle-acute"
+      },
+      "dome_target_azimuth": {
+        "default": "mdi:compass"
+      },
+      "focuser_targetposition": {
+        "default": "mdi:bullseye-arrow"
+      },
+      "rotator_move_relative": {
+        "default": "mdi:rotate-right"
+      },
+      "rotator_sync_position": {
+        "default": "mdi:sync"
+      },
+      "rotator_target_angle": {
+        "default": "mdi:rotate-right-variant"
+      },
+      "telescope_aperturearea_input": {
+        "default": "mdi:circle-outline"
+      },
+      "telescope_aperturediameter_input": {
+        "default": "mdi:diameter-outline"
+      },
+      "telescope_declinationrate_input": {
+        "default": "mdi:delta"
+      },
+      "telescope_focallength_input": {
+        "default": "mdi:arrow-expand-horizontal"
+      },
+      "telescope_guideratedeclination_input": {
+        "default": "mdi:speedometer"
+      },
+      "telescope_guideraterightascension_input": {
+        "default": "mdi:speedometer"
+      },
+      "telescope_rightascensionrate_input": {
+        "default": "mdi:delta"
+      },
+      "telescope_siteelevation_input": {
+        "default": "mdi:elevation-rise"
+      },
+      "telescope_sitelatitude_input": {
+        "default": "mdi:latitude"
+      },
+      "telescope_sitelongitude_input": {
+        "default": "mdi:longitude"
+      },
+      "telescope_slewsettletime_input": {
+        "default": "mdi:timer-sand"
+      },
+      "telescope_target_alt": {
+        "default": "mdi:angle-acute"
+      },
+      "telescope_target_az": {
+        "default": "mdi:compass"
+      },
+      "telescope_target_dec": {
+        "default": "mdi:axis-y-rotate-clockwise"
+      },
+      "telescope_target_ra": {
+        "default": "mdi:axis-x-rotate-clockwise"
+      }
+    },
+    "select": {
+      "camera_readoutmode": {
+        "default": "mdi:camera-control"
+      },
+      "filterwheel_filter": {
+        "default": "mdi:camera-iris"
+      },
+      "telescope_trackingrate": {
+        "default": "mdi:speedometer"
+      }
+    },
+    "sensor": {
+      "camera_camerastate": {
+        "default": "mdi:camera-iris"
+      },
+      "camera_ccdtemperature": {
+        "default": "mdi:camera-outline"
+      },
+      "camera_coolerpower": {
+        "default": "mdi:camera-outline"
+      },
+      "camera_electronsperadu": {
+        "default": "mdi:chart-bell-curve"
+      },
+      "camera_fullwellcapacity": {
+        "default": "mdi:camera-outline"
+      },
+      "camera_heatsinktemperature": {
+        "default": "mdi:camera-outline"
+      },
+      "camera_maxadu": {
+        "default": "mdi:chart-bell-curve"
+      },
+      "camera_percentcompleted": {
+        "default": "mdi:camera-outline"
+      },
+      "camera_pixelsizex": {
+        "default": "mdi:camera-outline"
+      },
+      "camera_pixelsizey": {
+        "default": "mdi:camera-outline"
+      },
+      "dome_altitude": {
+        "default": "mdi:angle-acute"
+      },
+      "dome_azimuth": {
+        "default": "mdi:compass"
+      },
+      "filterwheel_filterwheel_name": {
+        "default": "mdi:camera-iris"
+      },
+      "filterwheel_filterwheel_offset": {
+        "default": "mdi:bullseye-arrow"
+      },
+      "focuser_maxincrement": {
+        "default": "mdi:plus-box-outline"
+      },
+      "focuser_maxstep": {
+        "default": "mdi:format-vertical-align-top"
+      },
+      "focuser_position": {
+        "default": "mdi:arrow-up-down"
+      },
+      "focuser_stepsize": {
+        "default": "mdi:ruler"
+      },
+      "focuser_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "observingconditions_cloudcover": {
+        "default": "mdi:cloud"
+      },
+      "observingconditions_dewpoint": {
+        "default": "mdi:thermometer-water"
+      },
+      "observingconditions_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "observingconditions_pressure": {
+        "default": "mdi:gauge"
+      },
+      "observingconditions_rainrate": {
+        "default": "mdi:weather-rainy"
+      },
+      "observingconditions_skybrightness": {
+        "default": "mdi:brightness-5"
+      },
+      "observingconditions_skyquality": {
+        "default": "mdi:star-shooting"
+      },
+      "observingconditions_skytemperature": {
+        "default": "mdi:thermometer-lines"
+      },
+      "observingconditions_starfwhm": {
+        "default": "mdi:star"
+      },
+      "observingconditions_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "observingconditions_winddirection": {
+        "default": "mdi:compass"
+      },
+      "observingconditions_windgust": {
+        "default": "mdi:weather-windy-variant"
+      },
+      "observingconditions_windspeed": {
+        "default": "mdi:weather-windy"
+      },
+      "rotator_mechanicalposition": {
+        "default": "mdi:cog-rotate-right"
+      },
+      "rotator_position": {
+        "default": "mdi:rotate-right"
+      },
+      "rotator_stepsize": {
+        "default": "mdi:ruler"
+      },
+      "rotator_targetposition": {
+        "default": "mdi:target"
+      },
+      "telescope_alignmentmode": {
+        "default": "mdi:axis-arrow"
+      },
+      "telescope_altitude": {
+        "default": "mdi:angle-acute"
+      },
+      "telescope_aperturearea": {
+        "default": "mdi:circle-outline"
+      },
+      "telescope_aperturediameter": {
+        "default": "mdi:diameter-outline"
+      },
+      "telescope_azimuth": {
+        "default": "mdi:compass"
+      },
+      "telescope_declination": {
+        "default": "mdi:axis-y-rotate-clockwise"
+      },
+      "telescope_declinationrate": {
+        "default": "mdi:delta"
+      },
+      "telescope_equatorialsystem": {
+        "default": "mdi:earth"
+      },
+      "telescope_focallength": {
+        "default": "mdi:arrow-expand-horizontal"
+      },
+      "telescope_guideratedeclination": {
+        "default": "mdi:speedometer"
+      },
+      "telescope_guideraterightascension": {
+        "default": "mdi:speedometer"
+      },
+      "telescope_rightascension": {
+        "default": "mdi:axis-x-rotate-clockwise"
+      },
+      "telescope_rightascensionrate": {
+        "default": "mdi:delta"
+      },
+      "telescope_sideofpier": {
+        "default": "mdi:scale-balance"
+      },
+      "telescope_siderealtime": {
+        "default": "mdi:clock-star-four-points"
+      },
+      "telescope_siteelevation": {
+        "default": "mdi:elevation-rise"
+      },
+      "telescope_sitelatitude": {
+        "default": "mdi:latitude"
+      },
+      "telescope_sitelongitude": {
+        "default": "mdi:longitude"
+      },
+      "telescope_slewsettletime": {
+        "default": "mdi:timer-sand"
+      },
+      "telescope_utcdate": {
+        "default": "mdi:clock-outline"
+      }
+    },
+    "switch": {
+      "camera_cooleron": {
+        "default": "mdi:snowflake"
+      },
+      "camera_exposure_light": {
+        "default": "mdi:white-balance-sunny"
+      },
+      "camera_fastreadout": {
+        "default": "mdi:speedometer"
+      },
+      "dome_slaved": {
+        "default": "mdi:link-variant"
+      },
+      "focuser_tempcomp": {
+        "default": "mdi:thermometer-auto"
+      },
+      "rotator_reverse": {
+        "default": "mdi:swap-horizontal"
+      },
+      "telescope_doesrefraction_switch": {
+        "default": "mdi:theme-light-dark"
+      },
+      "telescope_tracking": {
+        "default": "mdi:crosshairs-gps"
+      }
+    }
+  }
+}
