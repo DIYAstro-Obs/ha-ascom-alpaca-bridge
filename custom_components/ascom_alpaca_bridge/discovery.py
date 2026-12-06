@@ -35,28 +35,33 @@ async def async_discover_alpaca_servers(timeout: int = 3) -> list:
     loop = asyncio.get_running_loop()
     responses = []
 
-    # Create UDP socket
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-    sock.setblocking(False)
-
+    sock = None
+    transport = None
     try:
-        transport, protocol = await loop.create_datagram_endpoint(
+        # Create UDP socket
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        sock.setblocking(False)
+
+        transport, _ = await loop.create_datagram_endpoint(
             lambda: AlpacaDiscoveryProtocol(responses),
             sock=sock
         )
-        
+
         # Send broadcast to standard discovery port
         transport.sendto(DISCOVERY_MSG, ("255.255.255.255", DISCOVERY_PORT))
-        
+
         # Wait for responses
         await asyncio.sleep(timeout)
-        
+
     except Exception as err:
         LOGGER.error("Discovery failed: %s", err)
     finally:
-        if 'transport' in locals():
+        # The transport owns the socket once it exists; without it (the endpoint failed) the socket is closed here,
+        # it was left open before
+        if transport is not None:
             transport.close()
+        elif sock is not None:
             sock.close()
 
     # Deduplicate by host:port

@@ -59,6 +59,8 @@ class AlpacaDataUpdateCoordinator(DataUpdateCoordinator):
         """Initialize."""
         self.host = host
         self.port = port
+        # the data of the config entry this coordinator was built from (set at setup)
+        self.entry_data: dict = {}
         self.devices = devices
         self.uid_host = uid_host or host
         self.base_url = f"http://{host}:{port}/{API_BASE}"

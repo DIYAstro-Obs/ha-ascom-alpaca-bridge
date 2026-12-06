@@ -95,11 +95,10 @@ class ConfigFlow:
     def _get_reconfigure_entry(self):
         return self.reconfigure_entry
 
-    def async_update_reload_and_abort(self, entry, *, unique_id=None, title=None, data_updates=None):
-        return {
-            "type": "abort", "reason": "reconfigure_successful", "entry": entry,
-            "unique_id": unique_id, "title": title, "data_updates": data_updates,
-        }
+    def async_update_reload_and_abort(self, *args, **kwargs):
+        raise AssertionError(
+            "reloads from the flow while the entry has an update listener (reported by Home Assistant since 2026.6)"
+        )
 
 
 class OptionsFlow:
@@ -211,6 +210,46 @@ class FakeServices:
         self.registered.pop((domain, name), None)
 
 
+def _cv_ensure_list(value):
+    """Like homeassistant.helpers.config_validation.ensure_list."""
+    if value is None:
+        return []
+    return value if isinstance(value, list) else [value]
+
+
+def _cv_boolean(value):
+    """Like homeassistant.helpers.config_validation.boolean."""
+    import voluptuous as vol
+
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        text = value.lower().strip()
+        if text in ("1", "true", "yes", "on", "enable"):
+            return True
+        if text in ("0", "false", "no", "off", "disable"):
+            return False
+    elif isinstance(value, (int, float)):
+        return bool(value)
+    raise vol.Invalid(f"invalid boolean value {value}")
+
+
+class FakeConfigEntries:
+    """hass.config_entries: applies updates to the entry like Home Assistant and records reloads."""
+
+    def __init__(self):
+        self.reloads = []
+
+    def async_update_entry(self, entry, *, unique_id=..., title=..., data=..., options=...):
+        for name, value in (("unique_id", unique_id), ("title", title), ("data", data), ("options", options)):
+            if value is not ...:
+                setattr(entry, name, value)
+        return True
+
+    async def async_reload(self, entry_id):
+        self.reloads.append(entry_id)
+
+
 class FakeHass:
     """Home Assistant as far as the bridge uses it. `session` is what async_get_clientsession returns."""
 
@@ -220,6 +259,7 @@ class FakeHass:
         self.started_tasks = []
         self.services = FakeServices()
         self.device_registry = FakeDeviceRegistry()
+        self.config_entries = FakeConfigEntries()
 
     def async_create_task(self, coro, *args, **kwargs):
         # the smart poll that follows a command is not run in the tests
@@ -268,7 +308,11 @@ def install() -> None:
         "homeassistant.helpers.aiohttp_client", async_get_clientsession=lambda hass: hass.session
     )
     helpers.config_validation = _mod(
-        "homeassistant.helpers.config_validation", string=str, multi_select=lambda mapping: (lambda value: value)
+        "homeassistant.helpers.config_validation",
+        string=str,
+        multi_select=lambda mapping: (lambda value: value),
+        ensure_list=_cv_ensure_list,
+        boolean=_cv_boolean,
     )
     helpers.device_registry = _mod(
         "homeassistant.helpers.device_registry", async_get=lambda hass: hass.device_registry

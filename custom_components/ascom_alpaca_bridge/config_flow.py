@@ -133,11 +133,14 @@ class AlpacaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             if self._reconfigure_entry is not None:
                 entry = self._reconfigure_entry
-                return self.async_update_reload_and_abort(
+                # Only update the entry: its update listener reloads it when the data changed. A reload from here
+                # as well (async_update_reload_and_abort) is reported by Home Assistant since 2026.6.
+                self.hass.config_entries.async_update_entry(
                     entry,
                     unique_id=f"{self._host}:{self._port}",
                     title=self._server_name,
-                    data_updates={
+                    data={
+                        **entry.data,
                         CONF_HOST: self._host,
                         CONF_PORT: self._port,
                         CONF_DEVICES: selected_devices,
@@ -145,6 +148,7 @@ class AlpacaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_UID_HOST: entry.data.get(CONF_UID_HOST, entry.data[CONF_HOST]),
                     },
                 )
+                return self.async_abort(reason="reconfigure_successful")
 
             return self.async_create_entry(
                 title=self._server_name,

@@ -31,7 +31,7 @@ This project is not affiliated with or endorsed by the ASCOM Initiative.
     - `rotator_move`, `rotator_sync`, `focuser_move`: Rotator and focuser.
     - `dome_slew_az`, `dome_slew_alt`, `dome_sync_az`: Dome.
     - `camera_start_exposure`, `camera_set_roi`, `camera_pulseguide`: Camera.
-    - With several devices of one type the service needs the optional `device_id`; services refuse a device that does not support the function.
+    - With several devices of one type the service needs the optional `device_id` (also as `target: device_id:`, with exactly one device of the type); services refuse a device that does not support the function.
 - **Reliability:**
     - Home Assistant retries the setup when the Alpaca server does not answer at startup.
     - A command that the device refuses is reported as an error in the Home Assistant UI.

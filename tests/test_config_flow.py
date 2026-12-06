@@ -93,13 +93,15 @@ def test_reconfigure_updates_address_and_devices_and_keeps_the_uid_host():
     run(flow.async_step_reconfigure({"host": "10.0.0.77", "port": 11112}))
     result = run(flow.async_step_select_devices({"devices": ["Camera_0", "Dome_0"]}))
 
-    assert result["reason"] == "reconfigure_successful"
-    assert result["unique_id"] == "10.0.0.77:11112"
-    updates = result["data_updates"]
+    assert result == {"type": "abort", "reason": "reconfigure_successful"}
+    assert entry.unique_id == "10.0.0.77:11112"
+    updates = entry.data
     assert updates[const.CONF_HOST] == "10.0.0.77"
     assert updates[const.CONF_PORT] == 11112
     assert updates[const.CONF_UID_HOST] == "10.0.0.5"  # the identity of the entities does not move with the IP
     assert [d["DeviceType"] for d in updates[const.CONF_DEVICES]] == ["Camera", "Dome"]
+    # the update listener of the integration reloads the entry; the flow must not reload it as well
+    assert flow.hass.config_entries.reloads == []
 
 
 def test_reconfigure_keeps_the_first_uid_host_over_several_changes():
@@ -107,9 +109,9 @@ def test_reconfigure_keeps_the_first_uid_host_over_several_changes():
     flow = _flow(_server(), entries=[entry], reconfigure=entry)
 
     run(flow.async_step_reconfigure({"host": "10.0.0.88", "port": 11111}))
-    result = run(flow.async_step_select_devices({"devices": ["Camera_0"]}))
+    run(flow.async_step_select_devices({"devices": ["Camera_0"]}))
 
-    assert result["data_updates"][const.CONF_UID_HOST] == "10.0.0.5"
+    assert entry.data[const.CONF_UID_HOST] == "10.0.0.5"
 
 
 def test_reconfigure_cannot_take_over_the_address_of_another_entry():

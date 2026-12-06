@@ -20,8 +20,8 @@ from .coordinator import AlpacaDataUpdateCoordinator
 CONF_SCAN_INTERVAL = "scan_interval"
 
 # Every service takes an optional `device_id`: with one device of the type it is not needed, with several it
-# says which one is meant.
-DEVICE_ID = {vol.Optional("device_id"): cv.string}
+# says which one is meant. A call with `target: device_id: ...` sends a list, the field of the UI a string.
+DEVICE_ID = {vol.Optional("device_id"): vol.All(cv.ensure_list, [cv.string])}
 
 PULSEGUIDE_FIELDS = {
     vol.Required("direction"): vol.All(vol.Coerce(int), vol.Range(min=0, max=3)),
@@ -56,12 +56,14 @@ def _resolve_device(hass: HomeAssistant, call: ServiceCall, dev_type: str):
     """The (coordinator, device) a service call is for. Several candidates without device_id are an error:
     a slew or an exposure must not go to every mount or camera."""
     candidates = list(_devices_of_type(hass, dev_type))
-    device_id = call.data.get("device_id")
-    if device_id:
-        registered = dr.async_get(hass).async_get(device_id)
-        if registered is None:
-            raise ServiceValidationError(f"Unknown device {device_id}")
-        uids = {identifier[1] for identifier in registered.identifiers if identifier[0] == DOMAIN}
+    device_ids = call.data.get("device_id") or []
+    if device_ids:
+        uids = set()
+        for device_id in device_ids:
+            registered = dr.async_get(hass).async_get(device_id)
+            if registered is None:
+                raise ServiceValidationError(f"Unknown device {device_id}")
+            uids |= {identifier[1] for identifier in registered.identifiers if identifier[0] == DOMAIN}
         candidates = [(c, d) for c, d in candidates if c.device_uid(d) in uids]
         if not candidates:
             raise ServiceValidationError(f"The selected device is not a {dev_type} of this integration")
@@ -155,7 +157,8 @@ def _register_services(hass: HomeAssistant) -> None:
         hass, SERVICE_CAMERA_START_EXPOSURE, "camera",
         {
             vol.Required("duration"): vol.All(vol.Coerce(float), vol.Range(min=0.0)),
-            vol.Optional("light", default=True): vol.Coerce(bool),
+            # cv.boolean, not vol.Coerce(bool): bool("false") is True, a dark frame would become a light frame
+            vol.Optional("light", default=True): cv.boolean,
         },
         "startexposure",
         lambda d: {"Duration": str(d["duration"]), "Light": str(d["light"])},
@@ -200,6 +203,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # raises ConfigEntryNotReady when the server does not answer: Home Assistant retries the setup
     await coordinator.async_config_entry_first_refresh()
 
+    # what the coordinator was built from: the update listener reloads the entry when it changes (reconfigure)
+    coordinator.entry_data = dict(entry.data)
+
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][entry.entry_id] = coordinator
 
@@ -216,8 +222,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Handle options update."""
+    """Handle an update of the entry: a new server or device list (reconfigure) reloads it, options apply at once."""
     coordinator = hass.data[DOMAIN][entry.entry_id]
+    if dict(entry.data) != coordinator.entry_data:
+        LOGGER.debug("Server address or device list changed, reloading")
+        await hass.config_entries.async_reload(entry.entry_id)
+        return
     new_interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
     LOGGER.debug("Updating scan interval to %s seconds", new_interval)
     coordinator.set_scan_interval(new_interval)

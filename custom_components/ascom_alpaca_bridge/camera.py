@@ -130,7 +130,8 @@ class AlpacaCamera(AlpacaEntity, Camera):
         if not self._image_fetched or self._last_image_data is None or new_exposure:
             raw_data = await self._download()
             if raw_data is None:
-                return None
+                # The download failed (busy server, timeout): keep showing the last image instead of none
+                return await self._scaled(self._last_image_data, width, height)
             jpeg = await self.coordinator.hass.async_add_executor_job(_image_bytes_to_jpeg, raw_data)
             if jpeg is None:
                 return await self._scaled(self._last_image_data, width, height)
