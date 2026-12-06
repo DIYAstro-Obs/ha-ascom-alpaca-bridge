@@ -135,7 +135,7 @@ Based on the Home Assistant Core `AGENTS.md` and the Integration Quality Scale.
 
 - `.github/workflows/validate.yaml`: `uses: "hacs/action@main"` with `category: "integration"`, without `ignore`, so
   the repo stays ready for the catalog.
-- `.github/workflows/hassfest.yaml`: `actions/checkout@v4`, then `uses: "home-assistant/actions/hassfest@master"`.
+- `.github/workflows/hassfest.yaml`: `actions/checkout@v7`, then `uses: "home-assistant/actions/hassfest@master"`.
 - Optional: a workflow that runs `pytest`.
 
 ## 10. README
