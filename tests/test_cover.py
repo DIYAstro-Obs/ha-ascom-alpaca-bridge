@@ -70,6 +70,36 @@ def test_cover_calibrator_moving_after_a_restart_is_unknown():
     assert cover.is_closed is None
 
 
+# Found on the test HA: the dome of the simulator had no position, so a roof rule on "current_position" could not
+# use it. Only the end positions have a number: a moving, unknown or failed shutter / cover has none.
+@pytest.mark.parametrize(
+    "status, position",
+    [(0, 100), (1, 0), (2, None), (3, None), (4, None), (None, None)],
+)
+def test_a_dome_reports_its_end_positions(status, position):
+    data = {} if status is None else {"shutterstatus": status}
+    assert _cover("Dome", data).current_cover_position == position
+
+
+@pytest.mark.parametrize(
+    "status, position",
+    [(0, None), (1, 0), (2, None), (3, 100), (4, None), (5, None)],
+)
+def test_a_cover_calibrator_reports_its_end_positions(status, position):
+    assert _cover("CoverCalibrator", {"coverstate": status}).current_cover_position == position
+
+
+def test_a_moving_cover_calibrator_has_no_position():
+    dev = device("CoverCalibrator")
+    coordinator = make_coordinator(FakeAlpaca(), [dev])
+    data = coordinator.data = {"covercalibrator_0": {"coverstate": 3}}
+    cover = cover_mod.AlpacaCover(coordinator, dev)
+
+    data["covercalibrator_0"]["coverstate"] = 2  # it was open, now it closes
+    cover._handle_coordinator_update()
+    assert cover.is_closing and cover.current_cover_position is None
+
+
 def test_a_dome_without_shutter_control_offers_only_stop():
     cover = _cover("Dome", {"shutterstatus": 0, "capabilities": {"cansetshutter": False}})
     assert cover.supported_features == CoverEntityFeature.STOP

@@ -36,6 +36,7 @@ This project is not affiliated with or endorsed by the ASCOM Initiative.
     - Home Assistant retries the setup when the Alpaca server does not answer at startup.
     - A command that the device refuses is reported as an error in the Home Assistant UI.
     - Entities are unavailable while the server does not answer; an error or unknown shutter / cover status is shown as unknown, not as open.
+    - The cover of a dome or flat panel has a position only at its ends: 100 when open, 0 when closed. While it moves, or when its status is an error or unknown, it has none (ASCOM reports no position).
     - Automatic `ClientTransactionID` reset at 2,000,000,000.
 
 ## Installation

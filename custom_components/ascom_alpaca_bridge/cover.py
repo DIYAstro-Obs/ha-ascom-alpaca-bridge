@@ -75,6 +75,19 @@ class AlpacaCover(AlpacaEntity, CoverEntity):
         return False if status == 3 else None
 
     @property
+    def current_cover_position(self):
+        """100 when open, 0 when closed, None otherwise (moving, error, unknown).
+
+        ASCOM reports only the state of a shutter or cover, no position. Roof recipes (a safety rule
+        "position below 100", the dome of ASCOM Alpaca Server) read the position, so the two end positions are
+        reported. A partly open roof has no number: it stays None, which such a rule treats as not open.
+        """
+        closed = self.is_closed
+        if closed is None or self.is_opening or self.is_closing:
+            return None
+        return 0 if closed else 100
+
+    @property
     def is_opening(self):
         """Return if the cover is opening."""
         status = self._get_status()
