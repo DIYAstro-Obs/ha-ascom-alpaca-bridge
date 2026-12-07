@@ -61,6 +61,24 @@ def test_an_unreachable_server_shows_an_error():
     assert result["errors"] == {"base": "cannot_connect"}
 
 
+def test_a_timeout_is_logged_as_a_warning_with_its_reason(caplog):
+    """A timeout has an empty message: the log said "Failed to connect ...: " at ERROR level (found on the test HA
+    while the simulators were down). The form shows the error; the log names it."""
+    alpaca = _server()
+
+    def timeout(url, headers=None, timeout=None):
+        raise TimeoutError()
+
+    alpaca.get = timeout
+    with caplog.at_level("DEBUG"):
+        result = run(_flow(alpaca).async_step_manual({"host": "10.0.0.5", "port": 11111}))
+
+    assert result["errors"] == {"base": "cannot_connect"}
+    [record] = [r for r in caplog.records if "Failed to connect" in r.getMessage()]
+    assert record.levelname == "WARNING"
+    assert record.getMessage().endswith(": TimeoutError")
+
+
 def test_a_server_that_is_already_configured_is_refused():
     flow = _flow(_server(), entries=[_entry()])
 

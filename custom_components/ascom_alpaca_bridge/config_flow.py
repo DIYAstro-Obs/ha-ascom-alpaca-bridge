@@ -184,6 +184,11 @@ class AlpacaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Required("devices", default=default): cv.multi_select(device_map)
         })
 
+    @staticmethod
+    def _reason(err: Exception) -> str:
+        """The error as text; a timeout has an empty message, then its type says what happened."""
+        return str(err) or type(err).__name__
+
     async def _async_validate_and_fetch_devices(self, host: str, port: int):
         """Validate connection, fetch devices, and proceed to selection step."""
         session = async_get_clientsession(self.hass)
@@ -196,16 +201,17 @@ class AlpacaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         try:
             async with session.get(desc_url, timeout=timeout) as response:
                 if response.status != 200:
-                    LOGGER.error("Alpaca server returned status %s for %s", response.status, desc_url)
+                    LOGGER.warning("Alpaca server returned status %s for %s", response.status, desc_url)
                     return None
                 res = await response.json()
                 value = res.get("Value", {})
                 if "ServerName" not in value:
-                    LOGGER.error("Alpaca server response missing 'ServerName': %s", res)
+                    LOGGER.warning("Alpaca server response missing 'ServerName': %s", res)
                     return None
                 server_name = value["ServerName"]
         except Exception as err:
-            LOGGER.error("Failed to connect to Alpaca server at %s: %s", desc_url, err)
+            # the form shows "cannot connect": a warning in the log is enough, with the reason
+            LOGGER.warning("Failed to connect to Alpaca server at %s: %s", desc_url, self._reason(err))
             return None
 
         # Make sure it's not already configured (a reconfigure may keep or change its own address)
@@ -232,10 +238,10 @@ class AlpacaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         devices.append(dev)
                     LOGGER.debug("Found %s Alpaca devices", len(devices))
                 else:
-                    LOGGER.error("Alpaca server returned status %s for %s", response.status, devices_url)
+                    LOGGER.warning("Alpaca server returned status %s for %s", response.status, devices_url)
                     return None
         except Exception as err:
-            LOGGER.error("Failed fetching configured devices from %s: %s", devices_url, err)
+            LOGGER.warning("Failed fetching configured devices from %s: %s", devices_url, self._reason(err))
             return None
 
         # Store data for the selection step
